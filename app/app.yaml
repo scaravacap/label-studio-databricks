@@ -1,0 +1,16 @@
+command: ["python", "app.py"]
+env:
+  - name: LABEL_STUDIO_PASSWORD
+    valueFrom: admin-password
+  - name: SECRET_KEY
+    valueFrom: django-secret-key
+  - name: LABEL_STUDIO_SESSION_COOKIE_SECURE
+    value: "1"
+  - name: LABEL_STUDIO_CSRF_COOKIE_SECURE
+    value: "1"
+  - name: LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK
+    value: "true"
+  - name: LABEL_STUDIO_LATEST_VERSION_CHECK
+    value: "false"
+  - name: LABEL_STUDIO_COLLECT_ANALYTICS
+    value: "false"

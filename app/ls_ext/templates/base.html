@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block app-scripts %}
+{{ block.super }}
+{% if user.is_authenticated %}
+<style>
+  a.uc-import {
+    display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    background:#106b70; color:white; border-radius:5px; padding:0 12px;
+    font:600 14px/32px Figtree, sans-serif; text-decoration:none;
+  }
+  a.uc-import:hover { background:#084c50; color:white; }
+  a.uc-import-full { width:100%; max-width:28rem; margin-top:12px; line-height:40px; }
+  #demo-entry { position:fixed; left:20px; bottom:20px; z-index:10; line-height:40px; box-shadow:0 3px 12px #0002; }
+  a.uc-import[hidden] { display:none; }
+</style>
+<a id="demo-entry" class="uc-import" href="/demos" data-external="true" hidden>Demos de preetiquetado</a>
+<script nonce="{{ request.csp_nonce }}">
+  // Data Manager mounts asynchronously and can switch projects without a page reload.
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.querySelector('.app-wrapper');
+    if (!root) return;
+    function showImports() {
+      const project = location.pathname.match(/^\/projects\/(\d+)(?:\/data)?\/?$/);
+      document.getElementById('demo-entry').hidden = !/^\/(?:projects\/?)?$/.test(location.pathname);
+      if (!project) {
+        root.querySelectorAll('a.uc-import').forEach(link => link.remove());
+        return;
+      }
+      root.querySelectorAll('[data-testid="dm-import-button"]').forEach(button => {
+        const empty = button.closest('[data-testid="empty-state-label"]');
+        const anchor = empty ? button.parentElement : button;
+        let link = anchor.nextElementSibling;
+        if (!link?.matches('a.uc-import')) {
+          link = document.createElement('a');
+          // /volumes is a standalone document, not a Label Studio AsyncPage template.
+          link.dataset.external = 'true';
+          link.className = empty ? 'uc-import uc-import-full' : 'uc-import';
+          link.textContent = empty ? 'Importar desde Unity Catalog' : 'Unity Catalog';
+          link.title = 'Importar imágenes desde un volumen de Unity Catalog';
+          anchor.after(link);
+        }
+        link.href = `/volumes?project_id=${project[1]}`;
+        if (!link.nextElementSibling?.matches('a.demo-link')) {
+          const demos = link.cloneNode();
+          demos.classList.add('demo-link');
+          demos.href = '/demos';
+          demos.title = 'Abrir los cuatro recorridos de etiquetado asistido';
+          demos.textContent = empty ? 'Demos de preetiquetado' : 'Demos';
+          link.after(demos);
+        }
+      });
+    }
+    new MutationObserver(showImports).observe(root, {childList:true, subtree:true});
+    showImports();
+  });
+</script>
+{% endif %}
+{% endblock %}

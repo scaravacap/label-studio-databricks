@@ -1,0 +1,60 @@
+{% extends "demos.html" %}
+{% block content %}
+  <div class="bar">
+    <h1>Corregir {{ task.data.frame_id }}</h1>
+    <a href="/demos/sam">Volver al lote</a>
+  </div>
+  <p>Elige la región y la clase. Haz clic dentro del objeto para actualizar la predicción de SAM 2. El color turquesa marca el contorno seleccionado.</p>
+  <form method="get" class="actions">
+    <label for="region">Región de {{ source.model_version|default:"esta imagen" }}</label>
+    <select id="region" name="region">
+      {% for region in regions %}
+        <option value="{{ forloop.counter0 }}" {% if index == forloop.counter0 %}selected{% endif %}>{{ forloop.counter }} · {{ region }}</option>
+      {% endfor %}
+      <option value="-1" {% if index == -1 %}selected{% endif %}>Añadir objeto</option>
+    </select>
+    <noscript><button>Mostrar región</button></noscript>
+  </form>
+  <form method="post" id="sam" class="actions">{% csrf_token %}
+    <input type="hidden" name="region" value="{{ index }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <label for="label">Clase</label>
+    <select id="label" name="label">
+      {% for item in labels %}<option {% if item == label %}selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <label>X <input name="x" type="number" min="0" required style="width:6em"></label>
+    <label>Y <input name="y" type="number" min="0" required style="width:6em"></label>
+    <button>Aplicar punto</button>
+    <a class="button primary" href="/projects/{{ task.project_id }}/data/?task={{ task.pk }}" target="_blank" rel="noopener">Abrir en Label Studio</a>
+  </form>
+  <p id="feedback" class="muted" role="status">Cada clic activa SAM 2 para el proyecto. Conservas las predicciones del lote y las anotaciones humanas.</p>
+  <div style="position:relative;display:inline-block;max-width:100%">
+    <img id="photo" src="{{ task.data.image }}" alt="Imagen {{ task.data.frame_id }}" style="cursor:crosshair;display:block;max-width:100%;max-height:65vh">
+    {% if overlay %}
+      <img id="overlay" src="data:image/png;base64,{{ overlay }}" alt="Máscara seleccionada" style="position:absolute;inset:0;width:100%;height:100%;opacity:.45;pointer-events:none">
+    {% endif %}
+  </div>
+  {% if overlay %}<p><label><input id="visible" type="checkbox" checked> Mostrar máscara</label></p>{% endif %}
+  <script nonce="{{ request.csp_nonce }}">
+    const form = document.getElementById('sam');
+    const photo = document.getElementById('photo');
+    const select = document.getElementById('region');
+    select.onchange = () => select.form.requestSubmit();
+    document.getElementById('visible')?.addEventListener('change', event => {
+      document.getElementById('overlay').hidden = !event.target.checked;
+    });
+    photo.onclick = event => {
+      const rect = photo.getBoundingClientRect();
+      if (!photo.naturalWidth || form.ariaBusy === 'true') return;
+      form.elements.x.value = Math.floor((event.clientX - rect.left) * photo.naturalWidth / rect.width);
+      form.elements.y.value = Math.floor((event.clientY - rect.top) * photo.naturalHeight / rect.height);
+      form.requestSubmit();
+    };
+    form.onsubmit = () => {
+      form.ariaBusy = 'true';
+      photo.style.cursor = 'wait';
+      select.disabled = true;
+      document.getElementById('feedback').textContent = 'Consultando SAM 2…';
+    };
+  </script>
+{% endblock %}

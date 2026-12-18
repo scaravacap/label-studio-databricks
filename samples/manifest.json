@@ -1,0 +1,690 @@
+[
+  {
+    "id": "obra_01",
+    "group": "epp",
+    "scene": "obra_01",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "cd6e1fa61865ad998b7d02e567acec8f1a1d268982a1052fdcf2de5199713285",
+    "path": "/Volumes/{images}/epp/obra_01.jpg"
+  },
+  {
+    "id": "obra_02",
+    "group": "epp",
+    "scene": "obra_02",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "eval",
+    "width": 442,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "e0831b6ac1049122e057daef7bf94a772d2a236c6f26f49f894364d02453eefe",
+    "path": "/Volumes/{images}/epp/obra_02.jpg"
+  },
+  {
+    "id": "obra_03",
+    "group": "epp",
+    "scene": "obra_03",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "eval",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "5bb77faf5ce10c3233eba6f261eaa2d48c3a3ec36dfc4d67d60aa276ddb52c53",
+    "path": "/Volumes/{images}/epp/obra_03.jpg"
+  },
+  {
+    "id": "obra_04",
+    "group": "epp",
+    "scene": "obra_04",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "1440819500286aa6f7803b2032c7234295df73e7bc3171b0beca6f782ccc7a8f",
+    "path": "/Volumes/{images}/epp/obra_04.jpg"
+  },
+  {
+    "id": "obra_05",
+    "group": "epp",
+    "scene": "obra_05",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "eval",
+    "width": 442,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "2e9f4316d4ed255cea8abd31f917f4d7797f7de38ff2313153f8f84643b87b92",
+    "path": "/Volumes/{images}/epp/obra_05.jpg"
+  },
+  {
+    "id": "obra_06",
+    "group": "epp",
+    "scene": "obra_06",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "d878752a6520240b8f0820306750992f6305b1dfc984e822e6f5b0f01ece6688",
+    "path": "/Volumes/{images}/epp/obra_06.jpg"
+  },
+  {
+    "id": "obra_07",
+    "group": "epp",
+    "scene": "obra_07",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 442,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "077f11dd507c9c4866b3a07a379acd952c62c22595a33ada56cbca51472cd480",
+    "path": "/Volumes/{images}/epp/obra_07.jpg"
+  },
+  {
+    "id": "obra_08",
+    "group": "epp",
+    "scene": "obra_08",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "0c6e4d448f860536e8794eb9f428f2ea2d19b2c8a20744309ba22818bd07488d",
+    "path": "/Volumes/{images}/epp/obra_08.jpg"
+  },
+  {
+    "id": "obra_09",
+    "group": "epp",
+    "scene": "obra_09",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 443,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "098dd056f90174f1d1517bf1f71867ff3d8fdaafcf502cfafe1c0a9c26db678c",
+    "path": "/Volumes/{images}/epp/obra_09.jpg"
+  },
+  {
+    "id": "obra_10",
+    "group": "epp",
+    "scene": "obra_10",
+    "expected": "Verificar casco y chaleco por persona",
+    "split": "train",
+    "width": 442,
+    "height": 368,
+    "synthetic": true,
+    "sha256": "f60ca5a21d896979f6907b63787c09310c1b7a3b83fde558e4fb975e3fb8d1f9",
+    "path": "/Volumes/{images}/epp/obra_10.jpg"
+  },
+  {
+    "id": "epp_01",
+    "group": "epp",
+    "scene": "guantes",
+    "expected": "Trabajador con casco blanco, chaleco naranja y guantes azules en ambas manos, apoyadas sobre una mesa.",
+    "split": "train",
+    "width": 596,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "773573c68a734def5f9dfe9c1c4bc5e841463a0cfe0bb1b10ab9f6aa890fd722",
+    "path": "/Volumes/{images}/samples/epp/01.jpg"
+  },
+  {
+    "id": "epp_02",
+    "group": "epp",
+    "scene": "guantes",
+    "expected": "Mismo trabajador y mesa que en 01.jpg, con casco blanco y chaleco naranja, pero sin guantes.",
+    "split": "train",
+    "width": 596,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "29079db0588ef71efc69259c0ac30cb5a71de55e5d3ebca63544b6b655de04ea",
+    "path": "/Volumes/{images}/samples/epp/02.jpg"
+  },
+  {
+    "id": "epp_03",
+    "group": "epp",
+    "scene": "epp_03",
+    "expected": "Trabajador de perfil con casco amarillo y chaleco verde. Al señalar hacia la derecha deja visibles el hombro, el codo y la muñeca.",
+    "split": "train",
+    "width": 596,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "e679fb286043e1f90810f504933bff7a91577626c1adf890543586d1f845b600",
+    "path": "/Volumes/{images}/samples/epp/03.jpg"
+  },
+  {
+    "id": "epp_04",
+    "group": "epp",
+    "scene": "epp_04",
+    "expected": "De izquierda a derecha: casco y chaleco, solo chaleco, solo casco, sin casco ni chaleco.",
+    "split": "train",
+    "width": 596,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "9d837f40e0cfb2de04e3668c3cf630f34fab7be8a604a15a4607467559ec48db",
+    "path": "/Volumes/{images}/samples/epp/04.jpg"
+  },
+  {
+    "id": "bobinas_01",
+    "group": "bobinas",
+    "scene": "bobinas_01",
+    "expected": "Una bobina de acero sobre listones de madera, con el hueco central visible.",
+    "split": "reference",
+    "width": 448,
+    "height": 374,
+    "synthetic": true,
+    "sha256": "d7f575c57e54a579dbb98d68b2a1693eb9abe49327925799a07535c043bdc791",
+    "path": "/Volumes/{images}/samples/bobinas/01.jpg",
+    "box": [
+      57,
+      28,
+      392,
+      333
+    ]
+  },
+  {
+    "id": "bobinas_02",
+    "group": "bobinas",
+    "scene": "bobinas_02",
+    "expected": "Una bobina de acero con fleje negro sobre una base metálica.",
+    "split": "reference",
+    "width": 448,
+    "height": 374,
+    "synthetic": true,
+    "sha256": "225f128cef8f19d0354f859248405bde49277ce1d6cad8ab092b9dc1b0b2e232",
+    "path": "/Volumes/{images}/samples/bobinas/02.jpg",
+    "box": [
+      41,
+      25,
+      404,
+      333
+    ]
+  },
+  {
+    "id": "bobinas_03",
+    "group": "bobinas",
+    "scene": "bobinas_03",
+    "expected": "Dos bobinas contiguas sobre madera. La caja marca la izquierda.",
+    "split": "batch",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "bd088b710c555aa6c33a8060e1b23e4cb9f3b00eda242406bb1e128ced20eb0e",
+    "path": "/Volumes/{images}/samples/bobinas/03.jpg",
+    "box": [
+      54,
+      87,
+      293,
+      331
+    ]
+  },
+  {
+    "id": "bobinas_04",
+    "group": "bobinas",
+    "scene": "bobinas_04",
+    "expected": "Dos bobinas de tono oxidado. La del primer plano oculta parte de la segunda.",
+    "split": "batch",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "482883049db4d6df2a03512ff2b66de40f33b12c301815b43ff1229be600ffa0",
+    "path": "/Volumes/{images}/samples/bobinas/04.jpg",
+    "box": [
+      43,
+      47,
+      389,
+      392
+    ]
+  },
+  {
+    "id": "bobinas_05",
+    "group": "bobinas",
+    "scene": "bobinas_05",
+    "expected": "Una bobina parcialmente fuera del encuadre a la derecha. Excluir los dos bidones azules.",
+    "split": "batch",
+    "width": 448,
+    "height": 374,
+    "synthetic": true,
+    "sha256": "debac5a671297bd2323bd35d812ce89b2b565f54da626e1bc149b3a383011623",
+    "path": "/Volumes/{images}/samples/bobinas/05.jpg",
+    "box": [
+      218,
+      27,
+      447,
+      348
+    ]
+  },
+  {
+    "id": "bobinas_06",
+    "group": "bobinas",
+    "scene": "bobinas_06",
+    "expected": "Tres bobinas alineadas en diagonal. La caja marca la más cercana, abajo a la izquierda.",
+    "split": "batch",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "0bbec9b4e9d6a79ace2f213dfe0a4c85a463859ba9fe585c73a4dbc9812e3780",
+    "path": "/Volumes/{images}/samples/bobinas/06.jpg",
+    "box": [
+      48,
+      150,
+      288,
+      387
+    ]
+  },
+  {
+    "id": "bobinas_07",
+    "group": "bobinas",
+    "scene": "bobinas_07",
+    "expected": "Una bobina grande sobre un remolque al aire libre. Al fondo hay otras bobinas pequeñas.",
+    "split": "eval",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "3f3db566d9488b4a937b66f01eea8c56fb4e2c023dfe1d25a7188f6295aa6831",
+    "path": "/Volumes/{images}/samples/bobinas/07.jpg",
+    "box": [
+      122,
+      30,
+      513,
+      403
+    ]
+  },
+  {
+    "id": "bobinas_08",
+    "group": "bobinas",
+    "scene": "bobinas_08",
+    "expected": "Dos bobinas contiguas a contraluz. La caja marca la izquierda.",
+    "split": "eval",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "c231bba7eea286219a3fcda5be47118d5617aceed3ee95e22f0c9cae145a99bd",
+    "path": "/Volumes/{images}/samples/bobinas/08.jpg",
+    "box": [
+      55,
+      84,
+      301,
+      340
+    ]
+  },
+  {
+    "id": "bobinas_09",
+    "group": "bobinas",
+    "scene": "bobinas_09",
+    "expected": "Una columna naranja oculta parte de la bobina principal. Hay otra bobina al fondo a la derecha.",
+    "split": "eval",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "1db910443030f281dc810de06610873f002d1a3331c963bd4d58ffc2b5bcc690",
+    "path": "/Volumes/{images}/samples/bobinas/09.jpg",
+    "box": [
+      47,
+      25,
+      527,
+      415
+    ]
+  },
+  {
+    "id": "bobinas_10",
+    "group": "bobinas",
+    "scene": "bobinas_10",
+    "expected": "Sin bobinas de acero. Los bidones y tubos son distractores.",
+    "split": "eval",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "14e3814211d3215c17dda0c6a8ff39f19213ac761b46503ef56001f846685414",
+    "path": "/Volumes/{images}/samples/bobinas/10.jpg"
+  },
+  {
+    "id": "cunas_01",
+    "group": "cunas",
+    "scene": "cunas_01",
+    "expected": "Cuña amarilla en contacto con la llanta por la derecha.",
+    "split": "reference",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "83988d396c3ffb9357bce33e4f37775d622c1d10e9b5e59163877c6426b27bf8",
+    "path": "/Volumes/{images}/samples/cunas/01.jpg",
+    "roi": [
+      30,
+      0,
+      561,
+      434
+    ],
+    "box": [
+      285,
+      244,
+      534,
+      414
+    ]
+  },
+  {
+    "id": "cunas_02",
+    "group": "cunas",
+    "scene": "cunas_02",
+    "expected": "Cuña naranja estriada en contacto con la llanta por la izquierda.",
+    "split": "reference",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "b6dd81595ebe2818e7037fce52b3a778368253db75ee0ad42c09e0022f933d18",
+    "path": "/Volumes/{images}/samples/cunas/02.jpg",
+    "roi": [
+      64,
+      0,
+      561,
+      431
+    ],
+    "box": [
+      95,
+      247,
+      323,
+      410
+    ]
+  },
+  {
+    "id": "cunas_03",
+    "group": "cunas",
+    "scene": "cunas_03",
+    "expected": "Cuña amarilla pequeña contra la llanta trasera del camión azul.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "666651d859419529052bceaed47fc78cdc2323cb20fec08e58de12e167c094c0",
+    "path": "/Volumes/{images}/samples/cunas/03.jpg",
+    "roi": [
+      331,
+      105,
+      580,
+      383
+    ],
+    "box": [
+      376,
+      270,
+      419,
+      326
+    ]
+  },
+  {
+    "id": "cunas_04",
+    "group": "cunas",
+    "scene": "cunas_04",
+    "expected": "Llanta delantera sin cuña, con el suelo visible a ambos lados.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "a9cf993d6fd7fc74b5f1c4c5be93e3f378c246291137c6d192b821584bbc7f5f",
+    "path": "/Volumes/{images}/samples/cunas/04.jpg",
+    "roi": [
+      129,
+      88,
+      475,
+      364
+    ]
+  },
+  {
+    "id": "cunas_05",
+    "group": "cunas",
+    "scene": "cunas_05",
+    "expected": "Cuña naranja suelta en el suelo, sin contacto con ninguna llanta.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "2dbd8ec23766759b8d67664c7eb1c26008b1f23d8874e2f8c19804695776358a",
+    "path": "/Volumes/{images}/samples/cunas/05.jpg",
+    "roi": [
+      4,
+      134,
+      586,
+      405
+    ],
+    "box": [
+      430,
+      300,
+      555,
+      380
+    ]
+  },
+  {
+    "id": "cunas_06",
+    "group": "cunas",
+    "scene": "cunas_06",
+    "expected": "Cuña azul contra la llanta trasera bajo luz tenue.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "2a823b10977cfc4339f050319dc60f535a5dbea3ab3dedbb08552a70c604b84c",
+    "path": "/Volumes/{images}/samples/cunas/06.jpg",
+    "roi": [
+      209,
+      72,
+      566,
+      386
+    ],
+    "box": [
+      262,
+      289,
+      352,
+      350
+    ]
+  },
+  {
+    "id": "cunas_07",
+    "group": "cunas",
+    "scene": "cunas_07",
+    "expected": "Llanta sin cuña. El objeto amarillo es una caja de herramientas.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "15a44a2fe13aecbcc3cee312570976910dacf9eaae4897f924ceb64aa74ebe24",
+    "path": "/Volumes/{images}/samples/cunas/07.jpg",
+    "roi": [
+      111,
+      100,
+      592,
+      410
+    ]
+  },
+  {
+    "id": "cunas_08",
+    "group": "cunas",
+    "scene": "cunas_08",
+    "expected": "Vista inconclusa: el carro metálico oculta la base de la llanta.",
+    "split": "batch",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "ae51aaae9281579c54fe5eebe8d0579ac3ac5acf62e24019677417c8eb8896d2",
+    "path": "/Volumes/{images}/samples/cunas/08.jpg",
+    "roi": [
+      109,
+      59,
+      499,
+      380
+    ]
+  },
+  {
+    "id": "cunas_09",
+    "group": "cunas",
+    "scene": "cunas_09",
+    "expected": "Cuña amarilla pequeña contra la llanta trasera del camión rojo, vista a distancia.",
+    "split": "eval",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "97f685c4b3ea49b6ca3620688da3438669d000a0451b93b5fcacacc900aa447b",
+    "path": "/Volumes/{images}/samples/cunas/09.jpg",
+    "roi": [
+      277,
+      157,
+      466,
+      352
+    ],
+    "box": [
+      382,
+      287,
+      433,
+      320
+    ]
+  },
+  {
+    "id": "cunas_10",
+    "group": "cunas",
+    "scene": "cunas_10",
+    "expected": "Cuña naranja desgastada contra la llanta delantera, con una manguera en primer plano.",
+    "split": "eval",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "c14a117ae03d8fcafed4ec783af504c385257717649af8ca4c5cda3be980c2b7",
+    "path": "/Volumes/{images}/samples/cunas/10.jpg",
+    "roi": [
+      177,
+      19,
+      493,
+      416
+    ],
+    "box": [
+      303,
+      268,
+      448,
+      386
+    ]
+  },
+  {
+    "id": "cunas_11",
+    "group": "cunas",
+    "scene": "cunas_11",
+    "expected": "Llanta sin cuña. El cono naranja está separado de la rueda.",
+    "split": "eval",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "27aa6cfeeed8efaa6fc2091e6419bdf05acf1d63305d286e0b5095e8f142e8de",
+    "path": "/Volumes/{images}/samples/cunas/11.jpg",
+    "roi": [
+      171,
+      56,
+      462,
+      305
+    ]
+  },
+  {
+    "id": "cunas_12",
+    "group": "cunas",
+    "scene": "cunas_12",
+    "expected": "Vista inconclusa: la estiba de madera oculta el contacto de la llanta con el suelo.",
+    "split": "eval",
+    "width": 592,
+    "height": 444,
+    "synthetic": true,
+    "sha256": "9454bb7e56f573ef0a6a927df405aa8c0832185a252598f23645435a72f77353",
+    "path": "/Volumes/{images}/samples/cunas/12.jpg",
+    "roi": [
+      137,
+      56,
+      486,
+      362
+    ]
+  },
+  {
+    "id": "sam_01",
+    "group": "sam",
+    "scene": "sam_01",
+    "expected": "Dos bobinas contiguas. Segmentar solo la izquierda, sin incluir el hueco ni los soportes.",
+    "split": "interactive",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "f8f0b784cb7e7a65014cb84b7c7ad85dc59bf2ee5fb68a6268497554ba4f0750",
+    "path": "/Volumes/{images}/samples/sam/01.jpg",
+    "box": [
+      20,
+      90,
+      295,
+      365
+    ],
+    "point": [
+      58,
+      220
+    ]
+  },
+  {
+    "id": "sam_02",
+    "group": "sam",
+    "scene": "sam_02",
+    "expected": "Una bobina frontal. Conservar el hueco central y excluir la base de madera.",
+    "split": "interactive",
+    "width": 557,
+    "height": 412,
+    "synthetic": true,
+    "sha256": "09717d53b11731e3c7f8f06034ab09694c8437ddf82edb9de5f85619b301a812",
+    "path": "/Volumes/{images}/samples/sam/02.jpg",
+    "box": [
+      104,
+      23,
+      450,
+      366
+    ],
+    "point": [
+      155,
+      192
+    ]
+  },
+  {
+    "id": "sam_03",
+    "group": "sam",
+    "scene": "sam_03",
+    "expected": "Una cuña amarilla en contacto con la llanta del auto. Excluir la llanta y el suelo.",
+    "split": "interactive",
+    "width": 590,
+    "height": 438,
+    "synthetic": true,
+    "sha256": "b592e6e674527eb054938ddcf54437c124ad0b0d41a2306ef2639951592ae71c",
+    "path": "/Volumes/{images}/samples/sam/03.jpg",
+    "box": [
+      230,
+      216,
+      413,
+      332
+    ],
+    "point": [
+      342,
+      292
+    ]
+  },
+  {
+    "id": "sam_04",
+    "group": "sam",
+    "scene": "sam_04",
+    "expected": "Una caja de herramientas oculta parte de la cuña naranja. Segmentar solo la parte visible de la cuña.",
+    "split": "interactive",
+    "width": 557,
+    "height": 412,
+    "synthetic": true,
+    "sha256": "8bd027c9ed2a21956c888e14dd2379ce091f8a141f6a4eacb9b3099a90c7f894",
+    "path": "/Volumes/{images}/samples/sam/04.jpg",
+    "box": [
+      175,
+      68,
+      468,
+      347
+    ],
+    "point": [
+      233,
+      184
+    ]
+  }
+]

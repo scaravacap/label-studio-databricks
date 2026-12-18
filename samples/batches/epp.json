@@ -1,0 +1,2397 @@
+[
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_07.jpg",
+      "frame_id": "obra_07",
+      "scene": "obra_07",
+      "time_ms": null,
+      "score": 0.39829,
+      "reason": "Revisar confianza baja"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.92051,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 18.64027149321267,
+              "y": 11.83695652173913,
+              "width": 42.05203619909502,
+              "height": 88.16304347826087,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.87717,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 32.93438914027149,
+              "y": 12.434782608695652,
+              "width": 14.608597285067871,
+              "height": 11.10054347826087,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.8642,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 20.665158371040725,
+              "y": 33.11413043478261,
+              "width": 33.54524886877829,
+              "height": 61.88858695652174,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.82306,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 77.6945701357466,
+              "y": 41.86413043478261,
+              "width": 4.556561085972848,
+              "height": 14.097826086956522,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.82245,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 66.44796380090497,
+              "y": 46.766304347826086,
+              "width": 6.6674208144796445,
+              "height": 9.437500000000005,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.75646,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 78.12669683257919,
+              "y": 44.07065217391305,
+              "width": 3.563348416289593,
+              "height": 5.654891304347826,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.70629,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 79.6289592760181,
+              "y": 41.99184782608695,
+              "width": 2.235294117647058,
+              "height": 2.100543478260867,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.63801,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.53619909502261,
+              "y": 47.55978260869565,
+              "width": 4.626696832579196,
+              "height": 8.345108695652169,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.40637,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.91402714932127,
+              "y": 47.96195652173913,
+              "width": 3.303167420814485,
+              "height": 4.369565217391308,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.39829,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 68.65837104072399,
+              "y": 47.21467391304348,
+              "width": 3.9253393665158294,
+              "height": 3.260869565217391,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          }
+        ],
+        "score": 0.39829
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_06.jpg",
+      "frame_id": "obra_06",
+      "scene": "obra_06",
+      "time_ms": null,
+      "score": 0.65484,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.91539,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 49.53950338600451,
+              "y": 15.953804347826088,
+              "width": 38.89164785553047,
+              "height": 83.8804347826087,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.89357,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 59.830699774266364,
+              "y": 16.241847826086957,
+              "width": 17.97968397291196,
+              "height": 15.888586956521737,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.88334,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 52.93905191873589,
+              "y": 42.47554347826087,
+              "width": 32.51467268623025,
+              "height": 50.57336956521739,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.83075,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 43.81941309255079,
+              "y": 31.02173913043478,
+              "width": 8.06997742663657,
+              "height": 7.336956521739131,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.82129,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 42.10835214446953,
+              "y": 30.902173913043477,
+              "width": 12.110609480812643,
+              "height": 14.766304347826088,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.65484,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 51.45146726862303,
+              "y": 31.652173913043477,
+              "width": 2.501128668171554,
+              "height": 3.714673913043479,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.65484
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_08.jpg",
+      "frame_id": "obra_08",
+      "scene": "obra_08",
+      "time_ms": null,
+      "score": 0.69255,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.93112,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 51.15124153498871,
+              "y": 15.980978260869565,
+              "width": 31.629796839729128,
+              "height": 67.1983695652174,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.93062,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 18.03837471783296,
+              "y": 13.83695652173913,
+              "width": 32.75620767494357,
+              "height": 72.52445652173913,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.91577,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 54.48306997742664,
+              "y": 35.817934782608695,
+              "width": 26.539503386004515,
+              "height": 44.15760869565217,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.91111,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.467268623024832,
+              "y": 35.02989130434783,
+              "width": 25.873589164785553,
+              "height": 44.410326086956516,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.9049,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 29.06546275395034,
+              "y": 14.16304347826087,
+              "width": 16.483069977426638,
+              "height": 12.894021739130435,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.89575,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 56.55304740406321,
+              "y": 15.872282608695652,
+              "width": 16.52821670428894,
+              "height": 12.298913043478263,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.86042,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 2.288939051918736,
+              "y": 38.26358695652174,
+              "width": 7.787810383747178,
+              "height": 22.902173913043477,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.85646,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 88.54401805869074,
+              "y": 36.932065217391305,
+              "width": 10.189616252821667,
+              "height": 34.83967391304348,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.85636,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 83.00677200902935,
+              "y": 37.442934782608695,
+              "width": 7.029345372460494,
+              "height": 33.60054347826087,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.84548,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 89.87810383747178,
+              "y": 42.494565217391305,
+              "width": 7.9548532731376875,
+              "height": 12.328804347826088,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.84278,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 3.3002257336343117,
+              "y": 42.21739130434783,
+              "width": 5.98645598194131,
+              "height": 8.883152173913043,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.84233,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 9.191873589164786,
+              "y": 38.684782608695656,
+              "width": 6.2437923250564324,
+              "height": 18.38858695652174,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.84045,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 83.26410835214448,
+              "y": 42.62228260869565,
+              "width": 6.295711060948078,
+              "height": 12.269021739130437,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.78363,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 84.84198645598194,
+              "y": 37.442934782608695,
+              "width": 4.909706546275395,
+              "height": 3.741847826086959,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.78189,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 10.340857787810384,
+              "y": 41.826086956521735,
+              "width": 4.731376975169299,
+              "height": 7.358695652173917,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.77195,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 91.36794582392777,
+              "y": 37.08152173913044,
+              "width": 4.620767494356666,
+              "height": 3.739130434782606,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.70528,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 9.846501128668171,
+              "y": 39.03260869565217,
+              "width": 3.178329571106096,
+              "height": 2.706521739130437,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.69255,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 4.309255079006772,
+              "y": 38.32336956521739,
+              "width": 3.686230248306998,
+              "height": 2.9510869565217352,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.69255
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/epp/03.jpg",
+      "frame_id": "epp_03",
+      "scene": "epp_03",
+      "time_ms": null,
+      "score": 0.79107,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.92623,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 14.848993288590604,
+              "y": 13.376126126126126,
+              "width": 25.859060402684563,
+              "height": 20.414414414414413,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.90868,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 11.050335570469798,
+              "y": 49.53603603603604,
+              "width": 31.966442953020135,
+              "height": 50.46396396396396,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.79107,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 11.109060402684563,
+              "y": 13.304054054054054,
+              "width": 85.57885906040268,
+              "height": 86.69594594594595,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          }
+        ],
+        "score": 0.79107
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_09.jpg",
+      "frame_id": "obra_09",
+      "scene": "obra_09",
+      "time_ms": null,
+      "score": 0.79548,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.93767,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 34.98645598194131,
+              "y": 11.581521739130435,
+              "width": 32.027088036117384,
+              "height": 87.41032608695652,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.79691,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 44.99774266365689,
+              "y": 12.152173913043478,
+              "width": 7.882618510158011,
+              "height": 5.907608695652173,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.79548,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 37.121896162528216,
+              "y": 22.980978260869566,
+              "width": 21.742663656884876,
+              "height": 29.94836956521739,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin chaleco"
+              ]
+            }
+          }
+        ],
+        "score": 0.79548
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_01.jpg",
+      "frame_id": "obra_01",
+      "scene": "obra_01",
+      "time_ms": null,
+      "score": 0.81674,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.93767,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 40.78329571106095,
+              "y": 4.0978260869565215,
+              "width": 22.988713318284425,
+              "height": 18.58423913043478,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.9239,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 19.986455981941308,
+              "y": 4.345108695652174,
+              "width": 62.212189616252815,
+              "height": 95.65489130434783,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.81674,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 27.47629796839729,
+              "y": 37.51358695652174,
+              "width": 46.309255079006775,
+              "height": 61.45380434782608,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          }
+        ],
+        "score": 0.81674
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00168.jpg",
+      "frame_id": "nvr_00168",
+      "scene": "obra.mp4",
+      "time_ms": 7000,
+      "score": 0.81988,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92831,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.539843749999996,
+              "y": 30.52638888888889,
+              "width": 9.625781250000003,
+              "height": 26.3125,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.91442,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.530468749999997,
+              "y": 17.93611111111111,
+              "width": 21.414062500000007,
+              "height": 72.4763888888889,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.89642,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 72.18671875,
+              "y": 32.05833333333333,
+              "width": 9.923437499999999,
+              "height": 27.004166666666666,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87638,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.3328125,
+              "y": 19.98611111111111,
+              "width": 12.12890625,
+              "height": 69.20416666666667,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.82368,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.18828125,
+              "y": 20.255555555555556,
+              "width": 6.675781250000003,
+              "height": 7.562499999999999,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.81988,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.365625,
+              "y": 18.670833333333334,
+              "width": 6.76796875,
+              "height": 7.609722222222221,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.81988
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/epp/01.jpg",
+      "frame_id": "epp_01",
+      "scene": "guantes",
+      "time_ms": null,
+      "score": 0.82207,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.94957,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 41.47651006711409,
+              "y": 1.9481981981981982,
+              "width": 18.788590604026847,
+              "height": 24.99099099099099,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.89965,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 34.95973154362416,
+              "y": 28.49099099099099,
+              "width": 31.840604026845636,
+              "height": 58.01126126126126,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.82207,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 12.167785234899329,
+              "y": 0.9662162162162162,
+              "width": 78.6761744966443,
+              "height": 85.57657657657657,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          }
+        ],
+        "score": 0.82207
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00096.jpg",
+      "frame_id": "nvr_00096",
+      "scene": "obra.mp4",
+      "time_ms": 4000,
+      "score": 0.82339,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92374,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.3125,
+              "y": 30.334722222222222,
+              "width": 9.628125,
+              "height": 26.581944444444446,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.9151,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.175000000000004,
+              "y": 18.059722222222224,
+              "width": 21.328906249999996,
+              "height": 72.3375,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.89112,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 71.74453125,
+              "y": 32.38472222222222,
+              "width": 9.585156249999995,
+              "height": 26.61111111111111,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87444,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.38046875,
+              "y": 20.24861111111111,
+              "width": 11.2984375,
+              "height": 68.89166666666667,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.84493,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 72.25703125,
+              "y": 20.541666666666668,
+              "width": 6.628906250000002,
+              "height": 7.416666666666668,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.82339,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.328125000000004,
+              "y": 18.805555555555557,
+              "width": 6.690624999999999,
+              "height": 7.729166666666668,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.82339
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00144.jpg",
+      "frame_id": "nvr_00144",
+      "scene": "obra.mp4",
+      "time_ms": 6000,
+      "score": 0.82495,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.91962,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 20.921093750000004,
+              "y": 30.525,
+              "width": 9.796874999999998,
+              "height": 26.54444444444444,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.91091,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 20.866406249999997,
+              "y": 18.745833333333334,
+              "width": 18.97890625,
+              "height": 71.46111111111111,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.89935,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 72.196875,
+              "y": 32.583333333333336,
+              "width": 10.188281249999998,
+              "height": 26.63194444444445,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87984,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.48671875,
+              "y": 20.325,
+              "width": 12.142968750000005,
+              "height": 68.88333333333333,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.84064,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 74.02421875,
+              "y": 20.52638888888889,
+              "width": 6.7257812499999945,
+              "height": 7.677777777777778,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.82495,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.16875,
+              "y": 19.211111111111112,
+              "width": 6.614062500000001,
+              "height": 7.87638888888889,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.82495
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/epp/04.jpg",
+      "frame_id": "epp_04",
+      "scene": "epp_04",
+      "time_ms": null,
+      "score": 0.8293,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.95229,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 51.92617449664429,
+              "y": 17.2027027027027,
+              "width": 27.312080536912745,
+              "height": 82.79729729729729,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.94441,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 53.785234899328856,
+              "y": 36.58783783783783,
+              "width": 25.035234899328856,
+              "height": 41.961711711711715,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.93134,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 24.461409395973153,
+              "y": 21.675675675675677,
+              "width": 24.511744966442954,
+              "height": 78.32432432432432,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.9313,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 79.43959731543625,
+              "y": 38.664414414414416,
+              "width": 18.530201342281877,
+              "height": 46.238738738738746,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.92383,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 25.76845637583893,
+              "y": 38.45495495495496,
+              "width": 20.481543624161066,
+              "height": 40.61936936936936,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.9209,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 4.077181208053691,
+              "y": 15.700450450450449,
+              "width": 22.25671140939597,
+              "height": 84.29954954954955,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.92062,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 3.813758389261745,
+              "y": 37.29504504504504,
+              "width": 21.248322147651006,
+              "height": 48.862612612612615,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.90723,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 58.70302013422819,
+              "y": 17.57882882882883,
+              "width": 12.691275167785232,
+              "height": 10.317567567567568,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.90641,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 8.76006711409396,
+              "y": 15.903153153153154,
+              "width": 15.890939597315434,
+              "height": 11.62162162162162,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.89995,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 76.64093959731544,
+              "y": 20.126126126126128,
+              "width": 21.785234899328866,
+              "height": 79.87387387387388,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.86136,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 31.766778523489933,
+              "y": 21.98198198198198,
+              "width": 10.986577181208052,
+              "height": 7.362612612612613,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.8293,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 81.25335570469798,
+              "y": 20.486486486486488,
+              "width": 10.815436241610744,
+              "height": 7.184684684684686,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.8293
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00072.jpg",
+      "frame_id": "nvr_00072",
+      "scene": "obra.mp4",
+      "time_ms": 3000,
+      "score": 0.83203,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.93074,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.7953125,
+              "y": 30.97222222222222,
+              "width": 9.613281249999996,
+              "height": 26.062499999999996,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92311,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.819531250000004,
+              "y": 18.506944444444443,
+              "width": 21.65390625,
+              "height": 71.90277777777779,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.89107,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 71.58046875,
+              "y": 32.67777777777778,
+              "width": 9.655468749999994,
+              "height": 26.481944444444444,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87503,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.378125,
+              "y": 20.295833333333334,
+              "width": 11.203906249999998,
+              "height": 68.85,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.84391,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 72.0921875,
+              "y": 20.55,
+              "width": 6.741406250000006,
+              "height": 7.4861111111111125,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83203,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.35859375,
+              "y": 19.127777777777776,
+              "width": 6.7765625,
+              "height": 7.623611111111114,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.83203
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00000.jpg",
+      "frame_id": "nvr_00000",
+      "scene": "obra.mp4",
+      "time_ms": 0,
+      "score": 0.83261,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92835,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.467968750000004,
+              "y": 30.5875,
+              "width": 9.6390625,
+              "height": 26.405555555555562,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.90554,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.46484375,
+              "y": 18.602777777777778,
+              "width": 20.554687500000004,
+              "height": 71.6111111111111,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.899,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 71.9390625,
+              "y": 32.21666666666667,
+              "width": 9.581249999999999,
+              "height": 26.954166666666662,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87482,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.434375,
+              "y": 20.175,
+              "width": 11.557812500000004,
+              "height": 68.99999999999999,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83389,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.7015625,
+              "y": 19.151388888888885,
+              "width": 6.5875,
+              "height": 7.756944444444447,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83261,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.1984375,
+              "y": 20.365277777777777,
+              "width": 6.663281249999997,
+              "height": 7.541666666666668,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.83261
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00120.jpg",
+      "frame_id": "nvr_00120",
+      "scene": "obra.mp4",
+      "time_ms": 5000,
+      "score": 0.83426,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.91945,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.04375,
+              "y": 30.334722222222222,
+              "width": 9.753124999999999,
+              "height": 26.66111111111111,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.91333,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 20.95546875,
+              "y": 18.606944444444444,
+              "width": 19.4828125,
+              "height": 71.51527777777778,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.8922,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 71.996875,
+              "y": 32.01111111111111,
+              "width": 9.527343750000004,
+              "height": 26.931944444444444,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87588,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.41953125,
+              "y": 20.016666666666666,
+              "width": 11.505468750000007,
+              "height": 69.13472222222222,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.84004,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.334375,
+              "y": 19.066666666666666,
+              "width": 6.603906249999997,
+              "height": 7.852777777777776,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83426,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.05078125,
+              "y": 20.22222222222222,
+              "width": 6.5625,
+              "height": 7.551388888888889,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.83426
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/epp/02.jpg",
+      "frame_id": "epp_02",
+      "scene": "guantes",
+      "time_ms": null,
+      "score": 0.83644,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.94212,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 40.922818791946305,
+              "y": 1.923423423423423,
+              "width": 18.795302013422823,
+              "height": 25.12162162162162,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.90791,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 34.22818791946309,
+              "y": 29.463963963963963,
+              "width": 31.50503355704698,
+              "height": 56.740990990990994,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "score": 0.83644,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 8.325503355704697,
+              "y": 1.277027027027027,
+              "width": 80.39093959731544,
+              "height": 86.49324324324324,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          }
+        ],
+        "score": 0.83644
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/samples/frames/nvr_00024.jpg",
+      "frame_id": "nvr_00024",
+      "scene": "obra.mp4",
+      "time_ms": 1000,
+      "score": 0.83675,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92923,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.949999999999996,
+              "y": 30.733333333333334,
+              "width": 9.53125,
+              "height": 26.17916666666666,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.92073,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 21.95390625,
+              "y": 18.45277777777778,
+              "width": 21.5953125,
+              "height": 71.86527777777776,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.89933,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 72.23828125,
+              "y": 32.50694444444444,
+              "width": 9.797656249999998,
+              "height": 26.84027777777778,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.87637,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 70.3671875,
+              "y": 20.404166666666665,
+              "width": 11.962499999999991,
+              "height": 68.8,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83776,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 23.76953125,
+              "y": 19.05,
+              "width": 6.512500000000001,
+              "height": 7.384722222222225,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 1280,
+            "original_height": 720,
+            "image_rotation": 0,
+            "score": 0.83675,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 73.509375,
+              "y": 20.552777777777774,
+              "width": 6.511718750000002,
+              "height": 7.4763888888888905,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          }
+        ],
+        "score": 0.83675
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_10.jpg",
+      "frame_id": "obra_10",
+      "scene": "obra_10",
+      "time_ms": null,
+      "score": 0.87312,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.90712,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 64.07239819004525,
+              "y": 25.25,
+              "width": 16.509049773755663,
+              "height": 72.41032608695652,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.88989,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 66.8393665158371,
+              "y": 25.42391304347826,
+              "width": 8.848416289592762,
+              "height": 6.372282608695653,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 442,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.87312,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 65.6131221719457,
+              "y": 36.125,
+              "width": 14.46606334841629,
+              "height": 27.02173913043478,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Sin chaleco"
+              ]
+            }
+          }
+        ],
+        "score": 0.87312
+      }
+    ]
+  },
+  {
+    "data": {
+      "image": "/vol/{images}/epp/obra_04.jpg",
+      "frame_id": "obra_04",
+      "scene": "obra_04",
+      "time_ms": null,
+      "score": 0.88992,
+      "reason": "Auditoría"
+    },
+    "predictions": [
+      {
+        "model_version": "local-epp:detector",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.92073,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 26.467268623024832,
+              "y": 8.282608695652174,
+              "width": 45.55530474040632,
+              "height": 91.04347826086956,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Persona"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.89693,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 41.011286681715575,
+              "y": 8.991847826086957,
+              "width": 17.266365688487586,
+              "height": 15.396739130434783,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Casco"
+              ]
+            }
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "original_width": 443,
+            "original_height": 368,
+            "image_rotation": 0,
+            "score": 0.88992,
+            "type": "rectanglelabels",
+            "value": {
+              "x": 33.207674943566595,
+              "y": 34.88315217391305,
+              "width": 32.478555304740404,
+              "height": 53.58152173913044,
+              "rotation": 0,
+              "rectanglelabels": [
+                "Chaleco"
+              ]
+            }
+          }
+        ],
+        "score": 0.88992
+      }
+    ]
+  }
+]

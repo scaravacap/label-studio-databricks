@@ -1,0 +1,38 @@
+[
+  {
+    "data": {
+      "frame_id": "bobinas_01",
+      "image": "/vol/{images}/samples/bobinas/01.jpg",
+      "reason": "Dibuja una caja para definir la referencia visual",
+      "score": null
+    },
+    "predictions": []
+  },
+  {
+    "data": {
+      "frame_id": "bobinas_02",
+      "image": "/vol/{images}/samples/bobinas/02.jpg",
+      "reason": "Dibuja una caja para definir la referencia visual",
+      "score": null
+    },
+    "predictions": []
+  },
+  {
+    "data": {
+      "frame_id": "cunas_01",
+      "image": "/vol/{images}/samples/cunas/01.jpg",
+      "reason": "Dibuja una caja para definir la referencia visual",
+      "score": null
+    },
+    "predictions": []
+  },
+  {
+    "data": {
+      "frame_id": "cunas_02",
+      "image": "/vol/{images}/samples/cunas/02.jpg",
+      "reason": "Dibuja una caja para definir la referencia visual",
+      "score": null
+    },
+    "predictions": []
+  }
+]

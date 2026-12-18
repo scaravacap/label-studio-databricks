@@ -1,0 +1,69 @@
+[
+  {
+    "data": {
+      "frame_id": "epp_03",
+      "image": "/vol/{images}/samples/epp/03.jpg",
+      "score": 0.7580981850624084,
+      "reason": "Pose precalculada: comprobar articulaciones del mismo brazo"
+    },
+    "predictions": [
+      {
+        "model_version": "local-YOLO11n-pose",
+        "result": [
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "type": "keypointlabels",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "value": {
+              "x": 27.034321727368656,
+              "y": 60.97394238721143,
+              "width": 0.7,
+              "keypointlabels": [
+                "Hombro"
+              ]
+            },
+            "score": 0.823723554611206
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "type": "keypointlabels",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "value": {
+              "x": 54.90920815691852,
+              "y": 61.31661904824747,
+              "width": 0.7,
+              "keypointlabels": [
+                "Codo"
+              ]
+            },
+            "score": 0.7580981850624084
+          },
+          {
+            "from_name": "label",
+            "to_name": "image",
+            "type": "keypointlabels",
+            "original_width": 596,
+            "original_height": 444,
+            "image_rotation": 0,
+            "value": {
+              "x": 76.46352268705432,
+              "y": 45.207795151719104,
+              "width": 0.7,
+              "keypointlabels": [
+                "Muñeca"
+              ]
+            },
+            "score": 0.9500861763954163
+          }
+        ],
+        "score": 0.7580981850624084
+      }
+    ]
+  }
+]

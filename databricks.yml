@@ -1,0 +1,66 @@
+bundle:
+  name: label-studio
+  engine: direct
+  databricks_cli_version: ">= 1.25.0"
+
+include:
+  - resources/*.yml
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${var.app_name}
+
+variables:
+  app_name:
+    default: label-${workspace.current_user.domain_friendly_name}
+  branch_id:
+    default: production
+  database_id:
+    default: databricks-postgres
+  catalog:
+    description: Existing Unity Catalog catalog
+  schema:
+    description: Existing Unity Catalog schema
+  prefix:
+    description: App name with hyphens replaced by underscores
+
+targets:
+  install:
+    default: true
+
+resources:
+  apps:
+    label_studio:
+      name: ${var.app_name}
+      description: Label Studio Community with Unity Catalog and Lakebase
+      source_code_path: ./app
+      lifecycle:
+        depends_on:
+          - resource: postgres_projects.backend
+          - resource: volumes.images
+          - resource: volumes.exchange
+      resources:
+        - name: postgres
+          postgres:
+            branch: projects/${var.app_name}/branches/${var.branch_id}
+            database: projects/${var.app_name}/branches/${var.branch_id}/databases/${var.database_id}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: images
+          uc_securable:
+            securable_type: VOLUME
+            securable_full_name: ${var.catalog}.${var.schema}.${var.prefix}_images
+            permission: READ_VOLUME
+        - name: exchange
+          uc_securable:
+            securable_type: VOLUME
+            securable_full_name: ${var.catalog}.${var.schema}.${var.prefix}_exchange
+            permission: WRITE_VOLUME
+        - name: admin-password
+          secret:
+            scope: ls-${var.app_name}-auth
+            key: admin-password
+            permission: READ
+        - name: django-secret-key
+          secret:
+            scope: ls-${var.app_name}-auth
+            key: django-secret-key
+            permission: READ
