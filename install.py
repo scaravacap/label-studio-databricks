@@ -19,6 +19,7 @@ from samples.seed import seed
 
 ROOT = Path(__file__).resolve().parent
 STORAGE = 'postgres_projects.backend,volumes.images,volumes.exchange'
+MODELS = {'epp': 'YOLO EPP', 'yoloe': 'YOLOE', 'sam': 'SAM 2'}
 
 
 def parse_args(argv=None):
@@ -28,7 +29,8 @@ def parse_args(argv=None):
     parser.add_argument('--schema', required=True, help='Esquema existente')
     parser.add_argument('--app-name', required=True, help='Nombre disponible para Apps y Lakebase')
     parser.add_argument('--admin-email', help='Usuario inicial. Por defecto, el correo del perfil')
-    parser.add_argument('--sam-endpoint', default='', help='Endpoint SAM compatible ya desplegado')
+    for role, model in MODELS.items():
+        parser.add_argument(f'--{role}-endpoint', help=f'Endpoint de {model} ya desplegado')
     parser.add_argument('--skip-samples', action='store_true', help='No copiar los ejemplos')
     parser.add_argument('--dry-run', action='store_true', help='Solo validar y mostrar el plan del DAB')
     args = parser.parse_args(argv)
@@ -36,12 +38,20 @@ def parse_args(argv=None):
         parser.error('Usa 3 a 30 caracteres: inicia con letra minúscula y termina con letra o número.')
     if not all(re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_-]*', s) for s in (args.catalog, args.schema)):
         parser.error('Usa letras, números, guiones o guiones bajos en catálogo y esquema.')
-    if args.sam_endpoint and not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}', args.sam_endpoint):
-        parser.error('Nombre de endpoint no válido.')
+    args.endpoints = {}
+    for role in MODELS:
+        name = getattr(args, f'{role}_endpoint')
+        if name is None:
+            continue
+        if not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}', name):
+            parser.error(f'Nombre de endpoint no válido para --{role}-endpoint.')
+        args.endpoints[role] = name
+    if len({name.lower() for name in args.endpoints.values()}) != len(args.endpoints):
+        parser.error('Usa un endpoint distinto para cada modelo.')
     return args
 
 
-def stage(folder, sam_endpoint):
+def stage(folder, endpoints):
     """Build a temporary bundle. Never sync the checkout, samples, secrets or local state."""
     for path in ['databricks.yml', 'resources/storage.yml', 'app/app.py', 'app/app.yaml', 'app/requirements.txt']:
         (folder / path).parent.mkdir(parents=True, exist_ok=True)
@@ -51,9 +61,11 @@ def stage(folder, sam_endpoint):
             dest = folder / source.relative_to(ROOT)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
-    if sam_endpoint:
-        resource = {'name': 'sam', 'serving_endpoint': {'name': sam_endpoint, 'permission': 'CAN_QUERY'}}
-        app = {'resources': [resource]}
+    if endpoints:
+        app = {'resources': [
+            {'name': role, 'serving_endpoint': {'name': name, 'permission': 'CAN_QUERY'}}
+            for role, name in endpoints.items()
+        ]}
         overlay = {'targets': {'install': {'resources': {'apps': {'label_studio': app}}}}}
         (folder / 'resources/optional.yml').write_text(json.dumps(overlay), encoding='utf-8')
 
@@ -100,8 +112,8 @@ class Installer:
             if plan.get(f'resources.volumes.{kind}', {}).get('action') == 'create':
                 if any(item['full_name'].lower() == volume.lower() for item in volumes):
                     raise ValueError(f'Ya existe {volume}. Elige otro --app-name.')
-        if self.args.sam_endpoint:
-            self.get('serving-endpoints', 'get', self.args.sam_endpoint)
+        for name in self.args.endpoints.values():
+            self.get('serving-endpoints', 'get', name)
 
     def prepare_secrets(self, user_id, email, first_deploy):
         # Only inspect key names. A dedicated scope must never be shared with unrelated secrets.
@@ -144,7 +156,7 @@ class Installer:
 
     def install(self):
         args = self.args
-        stage(self.folder, args.sam_endpoint)
+        stage(self.folder, args.endpoints)
         self.get('bundle', 'validate', '--strict')
         plan = self.get('bundle', 'plan')['plan']
         for key, change in plan.items():
@@ -182,7 +194,8 @@ class Installer:
             seed(args.profile, self.images, self.exchange)
         # The URL is assigned by Apps. Use it for CSRF, never a wildcard or a guessed cloud suffix.
         runtime = dict(url=url, admin_email=email, lakebase_endpoint=endpoint, images=self.images,
-                       exchange=self.exchange, samples=not args.skip_samples, sam_endpoint=args.sam_endpoint)
+                       exchange=self.exchange, samples=not args.skip_samples)
+        runtime.update({f'{role}_endpoint': args.endpoints.get(role, '') for role in MODELS})
         (self.folder / 'app/runtime.json').write_text(json.dumps(runtime), encoding='utf-8')
         self.cli('bundle', 'sync')
         self.cli('bundle', 'run', 'label_studio')

@@ -3,15 +3,19 @@ import io
 import json
 import os
 import secrets
+import subprocess
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import install
 from samples import seed
+
+with patch('sys.path', [str(install.ROOT / 'app'), *install.sys.path]):
+    from app import configure
 
 
 class InstallChecks(unittest.TestCase):
@@ -23,6 +27,7 @@ class InstallChecks(unittest.TestCase):
         self.actions = {'resources.' + k: {'action': 'create'}
                         for k in ['apps.label_studio', *install.STORAGE.split(',')]}
         self.calls = []
+        self.endpoint_checks = []
         self.keys = set()
         self.apps = []
         self.output = io.StringIO()
@@ -52,7 +57,16 @@ class InstallChecks(unittest.TestCase):
                          'app_status': {'state': 'RUNNING'}},
             'serving-endpoints get': {},
         }
-        if op == 'secrets put-secret':
+        if op == 'bundle validate':
+            staged = kwargs['cwd'] / 'databricks.yml'
+            self.assertEqual(staged.read_bytes(), (install.ROOT / 'databricks.yml').read_bytes())
+            overlay = kwargs['cwd'] / 'resources/optional.yml'
+            self.overlay = json.loads(overlay.read_text()) if overlay.exists() else None
+        elif op == 'serving-endpoints get':
+            self.endpoint_checks.append(cmd[5])
+            if cmd[5] == 'missing':
+                raise subprocess.CalledProcessError(1, cmd)
+        elif op == 'secrets put-secret':
             self.assertTrue(kwargs['input'])
             self.assertNotIn(cmd[6], self.keys)
             self.keys.add(cmd[6])
@@ -67,8 +81,9 @@ class InstallChecks(unittest.TestCase):
             self.assertEqual(cmd[5], 'label_studio')
             config = (kwargs['cwd'] / 'app/runtime.json').read_text()
             self.assertNotIn(self.password, config)
-            self.assertEqual(json.loads(config)['url'], 'https://app.example.test')
-            self.assertTrue(json.loads(config)['lakebase_endpoint'].endswith('/main/endpoints/write'))
+            self.runtime = json.loads(config)
+            self.assertEqual(self.runtime['url'], 'https://app.example.test')
+            self.assertTrue(self.runtime['lakebase_endpoint'].endswith('/main/endpoints/write'))
         elif kwargs.get('capture_output'):
             self.assertIn(op, result)
         return SimpleNamespace(stdout=json.dumps(result.get(op)))
@@ -91,6 +106,60 @@ class InstallChecks(unittest.TestCase):
         self.assertNotIn('secrets put-secret', self.calls)
         self.assertNotIn('fs cp', self.calls)
         self.assertEqual(self.prompt.call_count, 2)
+
+    def test_smart_select_bindings_and_runtime(self):
+        env = dict(PGHOST='host', PGDATABASE='db', PGUSER='user', SECRET_KEY=self.password,
+                   LABEL_STUDIO_PASSWORD=self.password, EPP_ENDPOINT='old', YOLOE_ENDPOINT='old', SAM_ENDPOINT='old')
+        for endpoints in (
+            {'epp': 'detector', 'yoloe': 'visual', 'sam': 'segmenter'},
+            {'epp': 'detector', 'yoloe': 'visual'},
+            {'epp': 'detector', 'sam': 'segmenter'},
+            {'yoloe': 'visual', 'sam': 'segmenter'},
+            {'epp': 'detector'},
+            {'yoloe': 'visual'},
+            {'sam': 'segmenter'},
+            {},
+        ):
+            with self.subTest(endpoints=endpoints):
+                self.endpoint_checks.clear()
+                flags = [arg for role, name in endpoints.items() for arg in (f'--{role}-endpoint', name)]
+                self.deploy('--skip-samples', *flags)
+                self.actions = {'resources.apps.label_studio': {'action': 'update'}}
+                self.assertCountEqual(self.endpoint_checks, endpoints.values())
+                if endpoints:
+                    app = self.overlay['targets']['install']['resources']['apps']['label_studio']
+                    self.assertCountEqual(app['resources'], [
+                        {'name': role, 'serving_endpoint': {'name': name, 'permission': 'CAN_QUERY'}}
+                        for role, name in endpoints.items()
+                    ])
+                else:
+                    self.assertIsNone(self.overlay)
+                with patch.dict(os.environ, env, clear=True), patch('os.makedirs'):
+                    configure(self.runtime)
+                    for role in ('epp', 'yoloe', 'sam'):
+                        expected = endpoints.get(role, '')
+                        self.assertEqual(self.runtime[f'{role}_endpoint'], expected)
+                        self.assertEqual(os.environ[f'{role.upper()}_ENDPOINT'], expected)
+
+    def test_missing_endpoint_stops_before_writes(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.deploy('--epp-endpoint', 'detector', '--yoloe-endpoint', 'missing')
+        self.assertIn('missing', self.endpoint_checks)
+        self.prompt.assert_not_called()
+        self.assertNotIn('secrets create-scope', self.calls)
+        self.assertNotIn('bundle deploy', self.calls)
+
+    def test_invalid_or_shared_endpoints(self):
+        for flags in (
+            ('--epp-endpoint', 'invalid/name'),
+            ('--yoloe-endpoint', 'a' * 64),
+            ('--sam-endpoint', 'two words'),
+            ('--epp-endpoint', 'shared', '--yoloe-endpoint', 'shared'),
+            ('--yoloe-endpoint', 'shared', '--sam-endpoint', 'SHARED'),
+        ):
+            with self.subTest(flags=flags), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.deploy(*flags)
+        self.assertEqual(self.calls, [])
 
     def test_no_writes_for_preview_or_replacement(self):
         self.deploy('--dry-run')
@@ -125,8 +194,6 @@ class InstallChecks(unittest.TestCase):
         self.assertEqual(len(list(self.root.rglob('*.jpg'))), 47)
 
     def test_requires_postgres_bindings(self):
-        with patch('sys.path', [str(install.ROOT / 'app'), *install.sys.path]):
-            from app import configure
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(RuntimeError, 'PGHOST'):
             configure({})
 

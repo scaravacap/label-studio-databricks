@@ -19,6 +19,7 @@ from django.conf import settings
 from django.core.management.utils import get_random_secret_key
 from django.test import Client, TestCase
 from PIL import Image
+from smart_checks import SmartChecks
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,7 +86,7 @@ def batch(slug, results):
     }]
 
 
-class DemoChecks(TestCase):
+class DemoChecks(SmartChecks, TestCase):
     def login(self, user):
         self.client.force_login(user, backend='django.contrib.auth.backends.ModelBackend')
         session = self.client.session

@@ -1,0 +1,235 @@
+<style>
+  .smart-trigger, #smart-select button {
+    border:1px solid #b8c9cd; background:white; color:#153642; border-radius:6px;
+    font:600 14px/1.3 system-ui,sans-serif; padding:8px 12px; cursor:pointer; white-space:nowrap;
+  }
+  button.smart-trigger, #smart-select #smart-apply {background:#086969;color:#fff;border-color:#086969}
+  button.smart-trigger {margin:0 8px;display:inline-flex;align-items:center;gap:6px;align-self:center}
+  button.smart-trigger:hover, #smart-select #smart-apply:hover {background:#065151}
+  #smart-select {width:min(1080px,95vw);max-height:94vh;margin:auto;padding:0;border:0;
+    border-radius:12px;color:#153642;background:#fff;font:14px/1.45 system-ui,sans-serif}
+  #smart-select::backdrop {background:#05171fd1}
+  #smart-select header, #smart-select footer {display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap}
+  #smart-select header {justify-content:space-between;border-bottom:1px solid #dfe7e8}
+  #smart-select strong {font-size:18px}
+  #smart-select footer {justify-content:flex-end;border-top:1px solid #dfe7e8}
+  #smart-select button:disabled {opacity:.5;cursor:default}
+  #smart-select .smart-grid {display:grid;grid-template-columns:minmax(0,1fr) 265px}
+  #smart-select .smart-photo {display:grid;place-items:center;background:#10232e;min-height:260px}
+  #smart-select canvas {display:block;max-width:100%;max-height:65vh}
+  #smart-select aside {padding:16px;max-height:65vh;overflow:auto}
+  #smart-select select {width:100%;color:inherit;background:#fff;border:1px solid #b8c9cd;border-radius:5px;padding:6px;margin:6px 0}
+  #smart-select label {cursor:pointer}
+  #smart-select input {accent-color:#086969}
+  #smart-items label {display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e7edee}
+  #smart-items small {margin-left:auto}
+  #smart-status {margin:0 0 12px;white-space:pre-line}
+  #smart-status[data-error=true] {color:#a52916}
+  #smart-select [hidden] {display:none}
+  #smart-select [aria-busy=true] {cursor:wait}
+  @media(max-width:750px){
+    #smart-select .smart-grid {grid-template-columns:1fr}
+    #smart-select .smart-photo {min-height:100px}
+    #smart-select aside {max-height:25vh}
+    #smart-select canvas {max-height:40vh}
+  }
+</style>
+<dialog id="smart-select" aria-labelledby="smart-title">
+  <header><strong id="smart-title">Smart Select</strong><button type="button" id="smart-close">Cancelar</button></header>
+  <div class="smart-grid">
+    <div class="smart-photo"><canvas id="smart-preview" aria-label="Vista previa de la selección"></canvas></div>
+    <aside>
+      <p id="smart-status" role="status" aria-live="polite"></p>
+      <button type="button" id="smart-retry" hidden>Reintentar</button>
+      <div id="smart-point" hidden>
+        <label for="smart-class">Añadir con SAM 2</label>
+        <select id="smart-class"></select>
+        <p>Elige la clase y haz clic dentro de cada objeto que quieras añadir.</p>
+      </div>
+      <div id="smart-items"></div>
+    </aside>
+  </div>
+  <footer>
+    <label id="smart-merge" hidden><input type="checkbox"> Añadir a la anotación actual</label>
+    <button type="button" id="smart-apply" disabled>Aplicar selección</button>
+  </footer>
+  {% csrf_token %}
+</dialog>
+<script nonce="{{ request.csp_nonce }}">
+(() => {
+  const dialog = document.getElementById('smart-select');
+  const el = name => dialog.querySelector('#smart-' + name);
+  const canvas = el('preview'), ctx = canvas.getContext('2d');
+  const merge = el('merge').querySelector('input');
+  let session;
+
+  function notice(text, error=false) {
+    el('status').textContent = text;
+    el('status').dataset.error = String(error);
+    el('retry').hidden = !(error && session?.last && current(session));
+  }
+  function current(s) {
+    return session === s && s.task === window.Htx?.task && s.id === window.Htx?.task?.id &&
+      s.annotation === window.Htx?.annotationStore?.selected && s.data === window.Htx?.task?.data;
+  }
+  function draw() {
+    const s = session;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (s.photo.naturalWidth) ctx.drawImage(s.photo, 0, 0, canvas.width, canvas.height);
+    const selected = s.items.filter(item => item.check.checked);
+    for (const item of selected) {
+      const v = item.result.value;
+      ctx.save();
+      if (item.mask) {
+        ctx.globalAlpha = .55;
+        ctx.drawImage(item.mask, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.strokeStyle = '#ff9e2c';
+        ctx.fillStyle = '#ff9e2c28';
+        ctx.lineWidth = Math.max(2,canvas.width/400);
+        const sx = canvas.width/100, sy = canvas.height/100;
+        ctx.beginPath();
+        if (v.points) {
+          for (const [x,y] of v.points) ctx.lineTo(x*sx,y*sy);
+          ctx.closePath();
+        } else ctx.rect(v.x*sx, v.y*sy, v.width*sx, v.height*sy);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    el('apply').disabled = s.busy || !selected.length || !current(s);
+    const action = s.fresh && !merge.checked ? 'Crear anotación' : 'Aplicar selección';
+    el('apply').textContent = `${action} (${selected.length})`;
+    canvas.style.cursor = s.busy ? 'wait' : el('point').hidden ? 'default' : 'crosshair';
+  }
+  async function predict(s, params) {
+    if (!current(s) || s.busy) return;
+    s.busy = true;
+    s.last = params;
+    draw();
+    notice('Consultando Model Serving… El primer uso puede tardar si el modelo estaba inactivo.');
+    try {
+      const response = await fetch(`/smart-select/${s.id}`, {
+        method:'POST', signal:s.abort.signal, headers:{'Content-Type':'application/json',
+          'X-CSRFToken':dialog.querySelector('[name=csrfmiddlewaretoken]').value},
+        body:JSON.stringify({image:s.image, ...params})
+      });
+      const data = await response.json();
+      if (!current(s)) return;
+      if (!response.ok) return notice(data.error || 'No pude obtener las sugerencias.', true);
+      if (!params.point && data.labels.length) {
+        el('class').replaceChildren(...data.labels.map(name => new Option(name, name)));
+        el('point').hidden = false;
+      }
+      const items = await Promise.all(data.regions.map(async item => {
+        if (item.overlay) {
+          item.mask = new Image();
+          item.mask.src = 'data:image/png;base64,' + item.overlay;
+          await item.mask.decode();
+        }
+        return item;
+      }));
+      if (!current(s)) return;
+      for (const item of items) {
+        const label = document.createElement('label'), score = document.createElement('small');
+        item.check = document.createElement('input');
+        item.check.type = 'checkbox';
+        item.check.checked = true;
+        item.check.onchange = draw;
+        score.textContent = Math.round(100*item.result.score) + '%';
+        label.append(item.check, item.label, score);
+        el('items').append(label);
+        s.items.push(item);
+      }
+      const status = !data.models.length ? 'Selección por punto' :
+        `${data.models.join(' · ')}\n${items.length ? 'Propuestas: ' + items.length : 'Sin detecciones.'}`;
+      notice([status, ...data.warnings].join('\n'));
+    } catch (e) {
+      if (current(s)) notice('No pude completar la consulta. Revisa la sesión y vuelve a intentar.', true);
+    } finally {
+      if (session === s) {
+        s.busy = false;
+        if (!current(s)) notice('Cambió la tarea. Cierra y vuelve a abrir Smart Select.', true);
+        draw();
+      }
+    }
+  }
+  async function open() {
+    const task = window.Htx?.task, annotation = window.Htx?.annotationStore?.selected;
+    const s = session = {task, annotation, id:task?.id, data:task?.data, items:[], photo:new Image(),
+      abort:new AbortController(), busy:false};
+    el('items').replaceChildren();
+    el('point').hidden = el('merge').hidden = el('apply').disabled = true;
+    merge.checked = false;
+    canvas.width = canvas.height = 1;
+    dialog.showModal();
+    if (!task || !annotation || Htx.annotationStore.viewingAllAnnotations || !annotation.appendResults) {
+      return notice('Abre una sola imagen en el editor para usar Smart Select.', true);
+    }
+    s.fresh = Boolean(annotation.pk || annotation.results.length || !annotation.editable || annotation.readonly);
+    el('merge').hidden = !(s.fresh && annotation.editable && !annotation.readonly && annotation.type === 'annotation');
+    try {
+      s.image = (typeof s.data === 'string' ? JSON.parse(s.data) : s.data).image;
+      if (!s.image?.startsWith('/vol/')) throw new Error();
+      notice('Cargando imagen…');
+      s.photo.src = s.image;
+      await s.photo.decode();
+      if (!current(s)) return;
+      canvas.width = s.photo.naturalWidth;
+      canvas.height = s.photo.naturalHeight;
+      await predict(s, {});
+    } catch {
+      if (session === s) notice('Abre una imagen importada desde Unity Catalog.', true);
+    }
+  }
+  canvas.onclick = event => {
+    const s = session;
+    if (!s || s.busy || el('point').hidden) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor((event.clientX-rect.left)*canvas.width/rect.width);
+    const y = Math.floor((event.clientY-rect.top)*canvas.height/rect.height);
+    predict(s, {point:[x,y], label:el('class').value});
+  };
+  merge.onchange = draw;
+  el('retry').onclick = () => predict(session, session.last);
+  el('apply').onclick = () => {
+    const s = session;
+    if (!current(s) || s.busy) return notice('Cambió la tarea. Vuelve a abrir Smart Select.', true);
+    const results = s.items.filter(i => i.check.checked).map(i => i.result);
+    if (!results.length) return;
+    const store = Htx.annotationStore;
+    try {
+      if (s.fresh && !merge.checked) {
+        const created = store.createAnnotation();
+        store.selectAnnotation(created.id);
+      }
+      const target = store.selected;
+      if (!target?.editable || target.readonly || (s.fresh && !merge.checked && target === s.annotation)) {
+        throw new Error();
+      }
+      target.appendResults(results);
+      dialog.close();
+    } catch {
+      el('apply').disabled = true;
+      notice('No pude aplicar la selección. Comprueba el borrador en el editor antes de continuar.', true);
+    }
+  };
+  el('close').onclick = () => dialog.close();
+  dialog.onclose = () => { session?.abort.abort(); session = null; };
+  function attach() {
+    const controls = document.querySelector('.lsf-bottombar .lsf-controls');
+    if (!controls || controls.parentElement.querySelector('.smart-trigger')) return;
+    const button = document.createElement('button');
+    button.className = 'smart-trigger';
+    button.type = 'button';
+    button.textContent = 'Smart Select';
+    button.title = 'Detectar objetos en esta imagen con Databricks Model Serving';
+    button.setAttribute('aria-haspopup','dialog');
+    button.onclick = open;
+    controls.before(button);
+  }
+  new MutationObserver(attach).observe(document.body, {childList:true, subtree:true});
+  attach();
+})();
+</script>

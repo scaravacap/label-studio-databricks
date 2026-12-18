@@ -22,7 +22,9 @@ def configure(config):
         IMAGES_VOLUME=config['images'],
         EXCHANGE_VOLUME=config['exchange'],
         VOLUME_DEFAULT_PATH=config['images'] + ('/epp' if config['samples'] else ''),
-        SAM_ENDPOINT=config['sam_endpoint'],
+        EPP_ENDPOINT=config.get('epp_endpoint', ''),
+        YOLOE_ENDPOINT=config.get('yoloe_endpoint', ''),
+        SAM_ENDPOINT=config.get('sam_endpoint', ''),
     )
     os.makedirs(os.environ['LABEL_STUDIO_BASE_DATA_DIR'], exist_ok=True)
     patches.configure_database_env()

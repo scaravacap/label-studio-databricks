@@ -1,6 +1,6 @@
 # Visión y entrenamiento opcionales
 
-La app funciona sin estos jobs ni endpoints. Para exportar anotaciones de los ejemplos, basta con el job `review`. Para cambiar las predicciones, añadan `prelabel` y el modelo que necesiten. SAM solo interviene cuando ustedes piden una corrección interactiva.
+La app funciona sin estos jobs ni endpoints. Para exportar anotaciones de los ejemplos, basta con el job `review`. Para generar predicciones por lotes, usen `prelabel`. Para consultar los modelos en vivo desde el editor de Label Studio, conecten los endpoints a la app con [Smart Select](#conectar-smart-select-al-editor).
 
 ## Requisitos
 
@@ -51,7 +51,6 @@ Revisen las licencias de cada modelo, [Ultralytics](https://www.ultralytics.com/
 1. Elijan `epp`, `yoloe` o `sam` como argumento posicional de `publish.py`. Sin `--deploy`, el script verifica los archivos y prueba una imagen sintética local.
 2. Para publicar, añadan `--deploy` y `--endpoint` con un nombre disponible en ese workspace. El script registra una versión de `<prefijo>_<modelo>` y solicita un endpoint CPU Small con escalado a cero. Si el endpoint existe, el script se detiene.
 3. Esperen en **Serving** hasta que el endpoint muestre `READY` y termine la actualización. Cada endpoint debe servir una sola versión. El primer uso después de un periodo de inactividad puede tardar.
-4. Para usar SAM, indiquen ese mismo nombre en `--sam-endpoint` del instalador de la app. Así la app recibe `CAN_QUERY`. La solicitud lleva `image_b64` y `prompt_json` con `point: [x, y]` o `box: [x1, y1, x2, y2]` en píxeles. La respuesta por fila es una cadena JSON con `width`, `height` y `objects`. Cada objeto incluye `label`, `box`, `score` y `mask_b64` en PNG gris del tamaño original.
 
 Ejemplo para los tres modelos, con los cuatro archivos en `$HOME/vision-weights`. Ejecuten solo las líneas de los modelos que quieran desplegar. Los nombres de los endpoints deben estar disponibles.
 
@@ -61,11 +60,19 @@ python pipeline/publish.py yoloe "${PARAMS[@]}" --weights-dir "$HOME/vision-weig
 python pipeline/publish.py sam "${PARAMS[@]}" --weights-dir "$HOME/vision-weights" --deploy --endpoint vision-lab-sam
 ```
 
-Cuando SAM esté listo, repitan el comando original de instalación con `--sam-endpoint vision-lab-sam`. Si usaron otro correo, conserven también `--admin-email`.
+## Conectar Smart Select al editor
+
+Smart Select consulta los modelos desde el editor nativo de Label Studio sin ejecutar `prelabel`. Usen YOLO EPP para detectar personas, cascos y chalecos, YOLOE para segmentar por texto o ejemplo visual y SAM 2 para ajustar máscaras.
+
+Cuando los endpoints estén listos, repitan la instalación con los mismos `PARAMS`. Si ustedes indicaron `--admin-email` en la primera instalación, inclúyanlo también con el mismo correo.
 
 ```bash
-python install.py "${PARAMS[@]}" --sam-endpoint vision-lab-sam
+python install.py "${PARAMS[@]}" --epp-endpoint vision-lab-epp --yoloe-endpoint vision-lab-yoloe --sam-endpoint vision-lab-sam
 ```
+
+Usen un endpoint distinto por modelo. En cada instalación, incluyan solo los modelos que quieran mantener activos. Si omiten los tres parámetros, Smart Select queda desactivado. El instalador comprueba que los endpoints existan antes de desplegar y solicita `CAN_QUERY` para la app solo en los que indiquen. Necesitan permiso para conceder ese acceso.
+
+La solicitud a SAM 2 lleva `image_b64` y `prompt_json` con `point: [x, y]` o `box: [x1, y1, x2, y2]` en píxeles. La respuesta por fila es una cadena JSON con `width`, `height` y `objects`. Cada objeto incluye `label`, `box`, `score` y `mask_b64` en PNG gris del tamaño original.
 
 ## Generar y revisar lotes
 

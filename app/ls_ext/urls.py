@@ -2,8 +2,10 @@ from core.urls import urlpatterns as label_studio_urlpatterns
 from django.urls import path
 
 from ls_ext import demos, volumes
+from ls_ext.smart_select import smart_select
 
 urlpatterns = [
+    path('smart-select/<int:task_id>', smart_select, name='smart-select'),
     path('demos', demos.page, name='demos'),
     path('demos/<slug:slug>', demos.page, name='demo-page'),
     path('demos/<slug:slug>/importar', demos.import_batch, name='demo-import'),

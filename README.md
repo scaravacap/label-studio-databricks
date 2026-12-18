@@ -42,7 +42,7 @@ Opciones que pueden añadir al mismo comando:
 - `--dry-run`: valida el DAB y muestra el plan sin crear recursos. No comprueba todos los permisos de creación.
 - `--admin-email correo@ejemplo.org`: elige el usuario inicial de Label Studio. Por defecto usa el correo del perfil.
 - `--skip-samples`: omite la copia de ejemplos. Si el volumen está vacío, empiecen con [sus propias imágenes](#usar-sus-propias-imágenes).
-- `--sam-endpoint vision-lab-sam`: conecta un endpoint compatible con SAM 2 que ustedes ya hayan desplegado. Requiere permiso para conceder `CAN_QUERY`.
+- `--epp-endpoint`, `--yoloe-endpoint` y `--sam-endpoint`: conectan [Smart Select](#smart-select) a los modelos que ustedes elijan. Necesitan permiso para conceder `CAN_QUERY` a la app.
 
 ### 3. Revisen una imagen y comprueben el resultado
 
@@ -62,6 +62,23 @@ La exportación actualiza el JSON del lote con las imágenes revisadas. Cada tar
 4. Escriban `fotos` como subcarpeta y pulsen **Importar**. Abran el proyecto para etiquetar. El importador omite rutas ya registradas y lee hasta 5.000 imágenes por carpeta y operación.
 
 Cada tarea guarda una ruta, así que mantengan los originales en el volumen. El disco local de la app es temporal. Para sus propios proyectos usen **Export** en Label Studio. El botón **Exportar revisadas** y el pipeline de ejemplo corresponden a los lotes de `/demos`.
+
+## Smart Select
+
+**Smart Select** aparece en la barra inferior del editor de Label Studio, junto a los controles de envío. Consulta Databricks Model Serving para la imagen abierta. Para usarlo, [conecten al menos un endpoint compatible](pipeline/README.md#conectar-smart-select-al-editor). La instalación básica solo incluye los lotes precalculados.
+
+1. Abran un JPG o PNG de Unity Catalog de hasta 16 megapíxeles. Pulsen **Smart Select** para ver las propuestas y la confianza de cada una.
+2. Desmarquen las regiones que no quieran conservar. Si configuraron SAM 2, elijan una clase y hagan clic dentro de un objeto para añadir otra región.
+3. Pulsen **Aplicar selección**. Si el editor ya tiene regiones, el botón **Crear anotación** abre otra anotación por defecto. Marquen **Añadir a la anotación actual** solo si quieren combinar los resultados.
+4. Ajusten las regiones en el editor y pulsen **Submit** o **Update**. **Cancelar** descarta la vista previa sin modificar la tarea. Si el modelo estaba inactivo, usen **Reintentar**.
+
+Los nombres de las clases en **Labeling Setup** determinan qué modelo puede proponer regiones:
+
+- **YOLO EPP** detecta cajas de `Persona`, `Casco`, `Sin casco`, `Chaleco` y `Sin chaleco`.
+- **YOLOE** busca `Bobina` y `Cuña` con las referencias del volumen de intercambio. Si falta la referencia de bobina, intenta buscar `steel coil` por texto.
+- **SAM 2** delimita el objeto que ustedes señalan. Para clases propias, por ejemplo `Contenedor`, elijan el nombre y marquen un punto por objeto. SAM no deduce la clase.
+
+Para conservar huecos usen `BrushLabels`. Con `PolygonLabels` usamos el contorno exterior principal y con `RectangleLabels`, la caja. Smart Select no genera puntos clave y excluye los tres controles de evaluación de EPP. Cada consulta puede generar cargos.
 
 ## Qué pueden probar
 
