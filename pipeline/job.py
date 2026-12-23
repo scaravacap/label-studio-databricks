@@ -11,23 +11,31 @@ def main():
     folder, _ = parser.parse_known_args()
     sys.path.insert(0, folder.folder)
     from config import Config, arguments, endpoint
-    from pyspark.sql import SparkSession
 
     arguments(parser, local=False)
-    parser.add_argument("job", choices=("prelabel", "review"))
+    # prelabel = frames -> prelabel.sql (tarea SQL, sin Python) -> tasks.
+    parser.add_argument("job", choices=("frames", "tasks", "review"))
     parser.add_argument("--scenario", choices=("all", "controls", "epp", "bobinas", "cunas", "sam"))
     parser.add_argument("--epp-endpoint", type=endpoint)
     parser.add_argument("--yoloe-endpoint", type=endpoint)
+    parser.add_argument("--batch-id")
     parser.add_argument("--experiment")
     parser.add_argument("--train", choices=("true", "false"), default="false")
     parser.add_argument("--epochs", type=int, default=3)
     args = parser.parse_args()
     config = Config(args.app_name, args.catalog, args.schema)
+    if args.job == "frames":
+        import frames
+
+        frames.run(config, args.scenario)
+        return
+    from pyspark.sql import SparkSession
+
     spark = SparkSession.builder.getOrCreate()
-    if args.job == "prelabel":
+    if args.job == "tasks":
         import prelabel
 
-        prelabel.run(spark, config, args.scenario, args.epp_endpoint, args.yoloe_endpoint)
+        prelabel.run(spark, config, args.scenario, args.epp_endpoint, args.yoloe_endpoint, args.batch_id)
     else:
         import review
 

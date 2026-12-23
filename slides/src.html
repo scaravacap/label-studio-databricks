@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etiquetado de imágenes con Label Studio en Databricks | SURA ARL</title>
+<style>
+@font-face{font-family:'DM Sans';font-weight:100 1000;font-style:normal;src:url(data:font/woff2;base64,{{DMSANS}}) format('woff2');}
+@font-face{font-family:'DM Mono';font-weight:400 500;font-style:normal;src:url(data:font/ttf;base64,{{DMMONO}}) format('truetype');}
+:root{
+  --bg:#F9F7F4;--surface:#FFFFFF;--surface2:#EEEDE9;--heading:#0B2026;--body:#1B3139;--dim:#5A6F77;
+  --s-1:8px;--s-2:16px;--s-3:24px;--s-4:32px;--s-5:40px;--s-6:48px;--s-7:64px;--s-8:80px;--red:#FF3621;--coral:#FF3621;--green:#00A972;--border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.16);
+  --font:'DM Sans',system-ui,-apple-system,sans-serif;--mono:'DM Mono','SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B2026;overflow:hidden;font-family:var(--font)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;background:var(--bg);color:var(--body);padding:56px 72px 64px}
+.slide.active{display:block}
+.slide.teal{--bg:#1B3139;--surface:#0B2026;--surface2:#1B3139;--heading:#FFFFFF;--body:#DCE0E2;--dim:#9199A1;--coral:#FF3621;--green:#00A972;--border:rgba(255,255,255,.12);--border2:rgba(255,255,255,.25);background:#1B3139}
+h1,h2,h3,p,li{min-width:0;overflow-wrap:break-word}
+.label{font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.label b{color:var(--coral);font-weight:500}
+h1{font-size:56px;line-height:1.08;letter-spacing:-1.5px;color:var(--heading);font-weight:700}
+h2{font-size:38px;line-height:1.15;letter-spacing:-1px;color:var(--heading);font-weight:700;margin:10px 0 0}
+h3{font-size:22px;line-height:1.25;color:var(--heading);font-weight:600;margin-bottom:8px}
+p,li{font-size:21px;line-height:1.45}
+.sub{font-size:24px;line-height:1.4;color:var(--body);margin-top:18px;max-width:900px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 24px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.teal .card{box-shadow:none}
+.card p{font-size:19px}
+.grid{display:grid;gap:20px}
+.mono{font-family:var(--mono);font-size:16px}
+code{font-family:var(--mono);font-size:.82em;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--heading)}
+.teal code{background:rgba(255,255,255,.08)}
+.footer{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 72px;font-size:12px;color:var(--dim)}
+.footer img{height:16px}
+.num{position:absolute;right:72px;bottom:12px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.footer + .num{display:none}
+.tag{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--border2);color:var(--dim)}
+.tag.live{background:var(--red);border-color:var(--red);color:#fff}
+.tag.slides{border-style:dashed}
+.ico{width:34px;height:34px;object-fit:contain}
+ul.tight{list-style:none}
+ul.tight li{position:relative;padding-left:22px;margin-bottom:12px}
+ul.tight li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--red)}
+.pre{background:#0B2026;color:#DCE0E2;border-radius:10px;padding:0}
+.pre .hd{font-family:var(--mono);font-size:12px;color:#9199A1;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.12);letter-spacing:1px}
+.pre pre{font-family:var(--mono);font-size:17px;line-height:1.6;padding:16px 18px;white-space:pre;overflow:hidden}
+.pre .k{color:#FF3621}.pre .c{color:#9199A1}.pre .s{color:#00A972}
+/* title */
+.s-title{padding:0}
+.s-title .logo{position:absolute;left:72px;top:56px;height:40px}
+.s-title .txt{position:absolute;left:72px;top:210px;width:640px}
+.deco{position:absolute;right:0;bottom:40px;width:560px}
+/* pipeline */
+.pipe{position:relative;margin-top:26px}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:0;align-items:stretch;position:relative;z-index:2}
+.node{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 8px;text-align:center;margin:0 13px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px;justify-content:center;position:relative}
+.node .ico{width:40px;height:40px;background:#fff;border-radius:8px;padding:5px}
+.node b{font-size:15px;line-height:1.2;color:var(--heading);font-weight:600}
+.node small{font-size:12.5px;line-height:1.25;color:var(--dim)}
+.node.ls .ico{display:none}
+.node .lsbadge{display:flex;width:36px;height:36px;border-radius:8px;background:var(--red);color:#fff;font-family:var(--mono);font-size:14px;align-items:center;justify-content:center}
+.node:not(.ls) .lsbadge{display:none}
+.node.future{border-style:dashed;opacity:.92}
+.node:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:0;height:0;border-left:8px solid var(--coral);border-top:6px solid transparent;border-bottom:6px solid transparent;transform:translateY(-50%)}
+.row.back .node:not(:last-child)::after{right:auto;left:-17px;border-left:0;border-right:8px solid var(--coral)}
+.livebox{position:absolute;left:calc(100%/7 + 4px);width:calc(100%*5/7 - 8px);top:-14px;height:152px;border:2px solid var(--red);border-radius:14px;z-index:1}
+.livebox span{position:absolute;top:-13px;left:18px;background:#1B3139;padding:0 10px;font-family:var(--mono);font-size:13px;letter-spacing:1.2px;color:#FF3621}
+.pipe-note{display:flex;justify-content:space-between;margin-top:24px;gap:20px}
+.pipe-note p{font-size:17px;max-width:520px}
+.row.back{margin-top:44px;direction:rtl}
+.row.back .node{direction:ltr}
+.loopnote{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px;text-align:right;letter-spacing:.8px}
+/* compare */
+.cmp{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;margin-top:26px}
+.item{display:grid;grid-template-columns:42px 1fr;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border:0}
+.item b{color:var(--heading);font-weight:600}
+.item p{font-size:19px}
+.item .n{font-family:var(--mono);color:var(--coral);font-size:22px}
+/* steps */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:26px;align-items:start}
+.queue{display:flex;flex-direction:column;gap:10px}
+.q{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+.q .i{font-family:var(--mono);color:var(--dim);font-size:15px}
+.q b{font-size:18px;color:var(--heading);font-weight:600}
+.bar{width:90px;height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--coral)}
+.chips{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:20px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 20px;color:var(--heading)}
+.flow3{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;margin-top:26px}
+.flow3 .a{align-self:center;height:0;border-top:3px solid var(--coral);position:relative}
+.flow3 .a::after{content:"";position:absolute;right:-2px;top:-8px;border-left:12px solid var(--coral);border-top:6.5px solid transparent;border-bottom:6.5px solid transparent}
+.cycle{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:30px}
+.cycle .node{min-height:132px;margin:0 16px}
+.cycle .node b{font-size:17px}
+.cycle .node small{font-size:14px}
+.cycle .node:nth-child(4)::after{display:none}
+.band{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.teal .node{background:var(--surface)}
+.agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.agenda .card{min-height:150px;padding:16px 22px}
+.agenda .n{font-family:var(--mono);font-size:30px;color:var(--coral);margin-bottom:10px;display:block}
+.agenda .card b{font-size:21px;color:var(--heading);display:block;margin-bottom:6px;font-weight:600}
+.agenda .card p{font-size:17px}
+/* notes */
+.notes{display:none}
+#notes{display:none;position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#fff;color:#0B2026;border-top:4px solid #FF3621;padding:16px 28px;font-size:17px;line-height:1.5;z-index:10}
+#notes.on{display:block}
+#hint{position:fixed;right:14px;top:10px;font-family:var(--mono);font-size:12px;color:#9199A1;opacity:.8;z-index:9}
+@media print{html,body{overflow:visible;background:#fff}#stage{position:static;transform:none!important;width:auto;height:auto;overflow:visible}.slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always}#notes,#hint{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="hint">← → navegar</div>
+<div id="stage">
+
+<!-- 1 · Título -->
+<section class="slide s-title active" id="s1">
+  <img class="logo" alt="Databricks" src="data:image/png;base64,{{LOGO}}">
+  <div class="txt">
+    <div class="label"><b>SURA ARL</b> · Sesión #2 · 23 de diciembre de 2026</div>
+    <h1 style="margin-top:18px">Etiquetado de imágenes con Label Studio en Databricks</h1>
+    <p class="sub">Preetiquetar con su propio modelo, revisar con personas y devolver datos gobernados al ciclo de entrenamiento.</p>
+  </div>
+  <svg class="deco" viewBox="0 0 600 500" fill="none" aria-hidden="true">
+    <circle cx="450" cy="350" r="220" fill="#EEEDE9" opacity=".6"/>
+    <polygon points="350,180 550,320 550,500 350,360" fill="#DCE0E2"/>
+    <polygon points="380,220 580,360 580,500 380,400" fill="#9199A1"/>
+    <rect x="400" y="280" width="180" height="200" fill="#FF3621"/>
+    <polygon points="420,320 600,280 600,480 420,440" fill="#1B3139"/>
+  </svg>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 2 · Problema -->
+<section class="slide" id="s2">
+  <div class="label"><b>01</b> · El problema</div>
+  <h2>Etiquetar polígonos a mano es el trabajo que más se repite</h2>
+  <div class="grid" style="grid-template-columns:1.1fr .9fr 1fr;margin-top:34px">
+    <div class="card"><h3>Trabajo manual</h3><p>Cada imagen nueva vuelve a empezar de cero: dibujar el polígono, elegir la clase, pasar a la siguiente.</p></div>
+    <div class="card" ><h3>Datos sensibles</h3><p>Los frames salen de cámaras en obra. Ya acordamos retención mínima y rostros difuminados antes de salir del sitio.</p></div>
+    <div class="card"><h3>Gobierno</h3><p>Hay que poder responder quién etiquetó, con qué modelo se preetiquetó y qué datos entrenaron qué versión.</p></div>
+  </div>
+  <div class="card" style="margin-top:34px;border-left:6px solid var(--red)">
+    <p><b style="color:var(--heading)">La pregunta de hoy:</b> ¿cómo pedirle menos dibujo a las personas y mantener los datos dentro de su tenant?</p>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 3 · Pipeline -->
+<section class="slide teal" id="s3">
+  <div class="label"><b>02</b> · El flujo completo</div>
+  <h2>De la cámara al modelo en producción, sin salir de Databricks</h2>
+  <div class="pipe"><svg viewBox="-12 0 1160 372" width="1160" height="372" role="img" aria-labelledby="pipe-title pipe-desc" style="display:block;margin:16px 0 0 -12px"><title id="pipe-title">De la cámara al modelo en producción</title><desc id="pipe-desc">Flujo de nueve pasos: los videos del NVR llegan a un Volume en Unity Catalog, se extraen frames, ai_query preetiqueta, las personas revisan en Label Studio y el export queda como dataset Delta gobernado. Entrenamiento, registro en UC y Model Serving cierran el ciclo hacia el preetiquetado. Los pasos 2 a 6, del Volume al export, corren en vivo hoy.</desc><defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#9199A1"/></marker><marker id="pl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#FF3621"/></marker></defs><line x1="156" y1="96" x2="194" y2="96" stroke="#9199A1" stroke-width="1.5" marker-end="url(#pa)"/><line x1="352" y1="96" x2="390" y2="96" stroke="#9199A1" stroke-width="1.5" marker-end="url(#pa)"/><line x1="548" y1="96" x2="586" y2="96" stroke="#9199A1" stroke-width="1.5" marker-end="url(#pa)"/><line x1="744" y1="96" x2="782" y2="96" stroke="#9199A1" stroke-width="1.5" marker-end="url(#pa)"/><line x1="940" y1="96" x2="978" y2="96" stroke="#9199A1" stroke-width="1.5" marker-end="url(#pa)"/><line x1="1058.0" y1="148" x2="1058.0" y2="246" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#pa)"/><line x1="980" y1="300" x2="942" y2="300" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#pa)"/><line x1="784" y1="300" x2="746" y2="300" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#pa)"/><line x1="666.0" y1="248" x2="666.0" y2="150" stroke="#FF3621" stroke-width="2" marker-end="url(#pl)"/><rect x="676.0" y="187.0" width="136" height="22" fill="#1B3139"/><text x="684.0" y="202.0" font-family="DM Mono" font-size="11" letter-spacing="1" fill="#FF3621">SIGUIENTE RONDA</text><rect x="184" y="28" width="964" height="136" rx="12" fill="none" stroke="#FF3621" stroke-width="2"/><rect x="200" y="19" width="119" height="18" fill="#1B3139"/><text x="210" y="32" font-family="DM Mono" font-size="12" letter-spacing="1.2" fill="#FF3621">EN VIVO HOY</text><rect x="0" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="60.0" y="56" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:nvr}}" x="65.0" y="61" width="26" height="26"/><text x="78.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Videos NVR</text><text x="78.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">cámaras en sitio</text><rect x="196" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="256.0" y="56" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:uc}}" x="261.0" y="61" width="26" height="26"/><text x="274.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Volume en UC</text><text x="274.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">frames y videos</text><rect x="392" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="452.0" y="56" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:jobs}}" x="457.0" y="61" width="26" height="26"/><text x="470.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Extracción de frames</text><text x="470.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">Lakeflow Job</text><text x="470.0" y="140" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">1 por segundo</text><rect x="588" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="648.0" y="56" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:serving}}" x="653.0" y="61" width="26" height="26"/><text x="666.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Preetiquetado</text><text x="666.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">ai_query + YOLO</text><rect x="784" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="844.0" y="56" width="36" height="36" rx="8" fill="#FF3621"/><text x="862.0" y="80" text-anchor="middle" font-family="DM Mono" font-size="14" fill="#fff">LS</text><text x="862.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Label Studio</text><text x="862.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">App + Lakebase</text><rect x="980" y="44" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5"/><rect x="1040.0" y="56" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:delta}}" x="1045.0" y="61" width="26" height="26"/><text x="1058.0" y="110" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Export + Delta</text><text x="1058.0" y="126" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">COCO · YOLO · VOC</text><text x="1058.0" y="140" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">gobernado en UC</text><rect x="980" y="248" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4"/><rect x="1040.0" y="260" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:mlflow}}" x="1045.0" y="265" width="26" height="26"/><text x="1058.0" y="314" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Entrenamiento</text><text x="1058.0" y="330" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">MLflow</text><rect x="784" y="248" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4"/><rect x="844.0" y="260" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:uc}}" x="849.0" y="265" width="26" height="26"/><text x="862.0" y="314" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Registro UC</text><text x="862.0" y="330" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">alias @champion</text><rect x="588" y="248" width="156" height="104" rx="8" fill="#0B2026" stroke="#9199A1" stroke-width="1.5" stroke-dasharray="5,4"/><rect x="648.0" y="260" width="36" height="36" rx="8" fill="#fff"/><image href="{{svg:serving}}" x="653.0" y="265" width="26" height="26"/><text x="666.0" y="314" text-anchor="middle" font-family="DM Sans" font-weight="600" font-size="14" fill="#fff">Model Serving</text><text x="666.0" y="330" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#DCE0E2">mismo endpoint</text></svg></div>
+  <div class="pipe-note">
+    <p><span class="tag live">En vivo</span> Desde el Volume hasta el export, con imágenes sintéticas.</p>
+    <p><span class="tag slides">Solo diapositivas</span> Entrenamiento, registro y actualización del endpoint.</p>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 4 · Por qué Databricks-first -->
+<section class="slide" id="s4">
+  <div class="label"><b>03</b> · Por qué Databricks primero</div>
+  <h2>Los datos, las etiquetas y los modelos viven en el mismo lugar</h2>
+  <div class="cmp">
+    <div>
+      <div class="item"><span class="n">1</span><p><b>Los datos no salen del tenant.</b> Frames y etiquetas quedan en Volumes de Unity Catalog.</p></div>
+      <div class="item"><span class="n">2</span><p><b>Un solo gobierno.</b> Los permisos de UC cubren frames, etiquetas y modelos.</p></div>
+      <div class="item"><span class="n">3</span><p><b>Un modelo @champion para todo.</b> El mismo endpoint sirve tiempo real y lotes con <code>ai_query</code>.</p></div>
+      <div class="item"><span class="n">4</span><p><b>Lakebase guarda el estado de Label Studio.</b> Proyectos, cuentas y anotaciones sobreviven si detienen la app.</p></div>
+      <div class="item"><span class="n">5</span><p><b>Trazabilidad en MLflow.</b> Del dataset al modelo que lo usó.</p></div>
+    </div>
+    <div class="card" style="align-self:start;margin-top:12px">
+      <span class="label">Frente a un SaaS de etiquetado</span>
+      <p style="margin-top:12px">Roboflow es una opción válida y su equipo ya la usa.</p>
+      <p style="margin-top:12px">La diferencia es <b style="color:var(--heading)">dónde viven los datos</b>: un servicio gestionado fuera de su tenant, o su propio workspace.</p>
+      <p style="margin-top:12px;color:var(--dim)">Ambos exportan formatos estándar. Lo que cambia es el gobierno.</p>
+    </div>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 5 · Preetiquetado -->
+<section class="slide" id="s5">
+  <div class="label"><b>04</b> · Paso 1 <span class="tag live" style="margin-left:10px">En vivo</span></div>
+  <h2>Preetiquetar con <code style="font-size:.8em">ai_query</code> sobre su endpoint YOLO</h2>
+  <div class="two">
+    <div>
+      <ul class="tight"><li>Las imágenes ya están en un Volume de UC. La tarea <code>frames</code> toma un frame por segundo y omite casi-duplicados.</li><li>Una tarea SQL ejecuta <code>ai_query</code> sobre <code>read_files</code> contra el endpoint <code>sura-labeling-epp</code>, que sirve <code>@champion</code>.</li><li>Cada respuesta cae en una tabla Delta con la versión del modelo: <code>sura_labeling_prelabels</code>.</li><li>Una última tarea arma las tareas JSON con predicciones para Label Studio.</li></ul>
+      <p style="margin-top:16px;color:var(--dim);font-size:18px">Clases de la demo: Persona, Casco, Sin casco, Chaleco, Sin chaleco.</p>
+    </div>
+    <div class="queue"><div class="q" style="grid-template-columns:1fr"><div><b>1 · frames</b><p style="font-size:17px">Python: 1 frame por segundo, sin casi-duplicados.</p></div></div><div class="q" style="grid-template-columns:1fr"><div><b>2 · prelabel</b><p style="font-size:17px">SQL en un warehouse serverless: <code>read_files</code> + <code>ai_query</code>.</p></div></div><div class="q" style="grid-template-columns:1fr"><div><b>3 · tareas</b><p style="font-size:17px">Python: lotes para Label Studio, menor confianza primero.</p></div></div></div>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 5b · Preetiquetado como SQL -->
+<section class="slide" id="s5b">
+  <div class="label"><b>04</b> · El mismo paso, en SQL <span class="tag live" style="margin-left:10px">En vivo</span></div>
+  <h2>El preetiquetado es una consulta SQL</h2>
+  <div class="two" style="grid-template-columns:1.35fr .65fr">
+    <div class="pre">
+      <div class="hd">pipeline/prelabel.sql · resumido</div>
+<pre><span class="k">SELECT</span> path,
+  <span class="k">ai_query</span>(<span class="s">'sura-labeling-epp'</span>,
+    named_struct(<span class="s">'image_b64'</span>, regexp_replace(
+      base64(content), <span class="s">'[\\r\\n]'</span>, <span class="s">''</span>)),
+    returnType =&gt; <span class="s">'STRING'</span>,
+    failOnError =&gt; <span class="k">false</span>) <span class="k">AS</span> pred
+<span class="k">FROM</span> <span class="k">read_files</span>(<span class="s">'/Volumes/…/frames'</span>,
+  format =&gt; <span class="s">'binaryFile'</span>)</pre>
+    </div>
+    <div class="queue"><div class="q" style="grid-template-columns:1fr"><div><b><code>read_files</code></b><p style="font-size:17px">Lee las imágenes del Volume como bytes. Sin copiar datos.</p></div></div><div class="q" style="grid-template-columns:1fr"><div><b><code>ai_query</code></b><p style="font-size:17px">Llama al endpoint, que sirve la versión de <code>@champion</code>.</p></div></div><div class="q" style="grid-template-columns:1fr"><div><b>Una fila por imagen</b><p style="font-size:17px">Con <code>failOnError</code> en falso, una imagen mala no tumba el lote.</p></div></div></div>
+  </div>
+  <p style="margin-top:18px;font-size:17px;color:var(--dim)">Esta es la tarea SQL del job de hoy, resumida. Repetir un lote reemplaza sus filas. Requiere la preview de <code>ai_query</code> para modelos propios.</p>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 6 · Revisión -->
+<section class="slide" id="s6">
+  <div class="label"><b>05</b> · Paso 2 <span class="tag live" style="margin-left:10px">En vivo</span></div>
+  <h2>Revisar en Label Studio: la persona corrige, no dibuja</h2>
+  <div class="two">
+    <div>
+      <ul class="tight">
+        <li>Las predicciones llegan como <b style="color:var(--heading)">predicciones</b>, no como anotaciones, y llevan la versión del modelo.</li>
+        <li>La cola viene ordenada por la confianza de la predicción, de menor a mayor: el tiempo humano se gasta donde más sirve.</li>
+        <li>Label Studio corre como Databricks App; Lakebase guarda proyectos, cuentas y anotaciones.</li>
+      </ul>
+    </div>
+    <div class="queue">
+      <div class="q"><span class="i">01</span><b>Comparar predicciones</b><div class="bar"><i style="width:15%"></i></div></div>
+      <div class="q"><span class="i">02</span><b>Sin detección: verificar</b><div class="bar"><i style="width:5%"></i></div></div>
+      <div class="q"><span class="i">03</span><b>Revisar confianza baja</b><div class="bar"><i style="width:40%"></i></div></div>
+      <div class="q"><span class="i">04</span><b>Auditoría</b><div class="bar"><i style="width:85%"></i></div></div>
+      <span class="mono" style="color:var(--dim);font-size:13px;margin-top:2px">Ilustrativo: motivos reales de la demo, barras sin valores medidos.</span>
+    </div>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 7 · Export -->
+<section class="slide" id="s7">
+  <div class="label"><b>06</b> · Paso 3 <span class="tag live" style="margin-left:10px">En vivo</span></div>
+  <h2>Exportar a formatos estándar y guardar el dataset en Delta</h2>
+  <div class="flow3">
+    <div class="card">
+      <h3>Formatos para entrenar</h3>
+      <div class="chips"><span class="chip">COCO</span><span class="chip">YOLO</span><span class="chip">Pascal VOC</span></div>
+      <p style="margin-top:16px">Label Studio exporta COCO, YOLO y VOC. En la demo, VOC se genera para las cajas de EPP.</p>
+    </div>
+    <div class="a"></div>
+    <div class="card">
+      <h3>Dataset Delta en UC</h3>
+      <p>Una fila por imagen revisada: partición, ruta, hash y regiones. Solo cuentan las anotaciones enviadas por una persona; los borradores y las predicciones quedan fuera.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:24px;border-left:6px solid var(--red)">
+    <p>El mismo dataset alimenta el entrenamiento y deja constancia de quién etiquetó qué.</p>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 8 · Después de revisar -->
+<section class="slide teal" id="s8">
+  <div class="label"><b>07</b> · Después de la revisión <span class="tag slides" style="margin-left:10px">Solo diapositivas</span></div>
+  <h2>El modelo nuevo compite con el actual antes de reemplazarlo</h2>
+  <div class="cycle">
+    <div class="node future"><img class="ico" alt="" src="{{svg:mlflow}}"><b>Entrenar</b><small>job en GPU, registrado en MLflow</small></div>
+    <div class="node future"><img class="ico" alt="" src="{{svg:uc}}"><b>@challenger</b><small>nueva versión en UC</small></div>
+    <div class="node future"><img class="ico" alt="" src="{{svg:jobs}}"><b>Evaluar vs @champion</b><small>deployment job de MLflow 3</small></div>
+    <div class="node future"><img class="ico" alt="" src="{{svg:serving}}"><b>Promover y servir</b><small>se actualiza el endpoint</small></div>
+  </div>
+  <div class="band">
+    <div class="card"><h3>Qué es automático</h3><p>El deployment job se dispara con cada versión nueva del modelo. La evaluación, la aprobación (función experimental) y la actualización del endpoint son pasos que definimos nosotros.</p></div>
+    <div class="card"><h3>El ciclo se cierra</h3><p>El endpoint actualizado preetiqueta la siguiente ronda; las imágenes más dudosas vuelven a la cola.</p></div>
+  </div>
+  <p style="margin-top:18px;font-size:17px;color:var(--dim)">En la demo, el job de revisión ajusta un candidato y lo compara, pero no recibe tráfico ni toca el endpoint.</p>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 9 · A escala -->
+<section class="slide" id="s9">
+  <div class="label"><b>08</b> · A escala <span class="tag slides" style="margin-left:10px">Solo diapositivas</span></div>
+  <h2>Cuando el volumen crece: lotes y frames con cuidado</h2>
+  <div class="two" style="align-items:stretch">
+    <div class="card">
+      <h3>Backfill masivo con spark_udf</h3>
+      <p><code>ai_query</code> es lo correcto para la demo y volúmenes moderados. Para un backfill grande, <code>mlflow.pyfunc.spark_udf</code> carga <code>models:/…@champion</code> en un job de lotes.</p>
+      <p style="margin-top:10px;color:var(--dim);font-size:17px">Es nuestra recomendación, no una afirmación de la documentación: evita un endpoint siempre encendido. Requiere un cluster clásico con GPU; el serverless no tiene GPU. Se valida con una muestra.</p>
+    </div>
+    <div class="card">
+      <h3>Frames como tarea propia</h3>
+      <ul class="tight" style="margin-top:6px"><li style="font-size:19px">Los casi-duplicados ya se descartan en la tarea <code>frames</code>.</li><li style="font-size:19px">Difuminar rostros antes de que lleguen a los revisores (aún no construido).</li><li style="font-size:19px">Tabla de frames con linaje hacia el video de origen (aún no construida).</li></ul>
+    </div>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 9b · Todo en un DAB -->
+<section class="slide" id="s9b">
+  <div class="label"><b>09</b> · Cómo se despliega <span class="tag live" style="margin-left:10px">En vivo</span></div>
+  <h2>Todo en un DAB: app, Lakebase, volúmenes, jobs, endpoint y modelo</h2>
+  <div class="chips" style="margin-top:22px">
+    <span class="chip">App</span><span class="chip">Lakebase</span><span class="chip">Volúmenes</span><span class="chip">Jobs</span><span class="chip">Endpoint</span><span class="chip">Modelo</span>
+  </div>
+  <p style="margin-top:14px;font-size:19px">Un solo bundle declara y despliega todo, igual en cada ambiente. El job de preetiquetado tiene tres tareas:</p>
+  <div class="cycle" style="grid-template-columns:repeat(3,1fr);margin-top:20px;align-items:stretch"><style>#s9b .node{justify-content:flex-start;padding-top:18px}#s9b .node small{min-height:2.6em}</style>
+    <div class="node"><img class="ico" alt="" src="{{svg:jobs}}"><b>1 · frames</b><small>Python: 1 por segundo, sin casi-duplicados</small></div><div class="node"><img class="ico" alt="" src="{{svg:delta}}"><b>2 · prelabel</b><small>SQL en un warehouse: read_files + ai_query</small></div><div class="node"><img class="ico" alt="" src="{{svg:serving}}"><b>3 · tareas</b><small>Python: lotes para Label Studio, menor confianza primero</small></div>
+  </div>
+  <div class="card" style="margin-top:22px;border-left:6px solid var(--red)">
+    <p><b style="color:var(--heading)">Esto es lo que corre la demo hoy.</b> El bundle está desplegado y los jobs, el endpoint y el modelo quedaron enlazados a él, no recreados. Siguen fuera: los endpoints de YOLOE y SAM. Siguen solo en diapositivas: el ciclo de entrenamiento, la promoción de @challenger y el difuminado de rostros.</p>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 10 · Caveats -->
+<section class="slide" id="s10">
+  <div class="label"><b>10</b> · Límites y próximos pasos</div>
+  <h2>Lo que conviene saber antes de llevarlo a producción</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px;gap:18px">
+    <div class="card"><h3>Licencias de los modelos</h3><p>Ultralytics aplica AGPL-3.0 al código, a los pesos y a los modelos ajustados, incluso servidos por API. Los pesos EPP de la demo son solo para demo; en producción se ajusta un detector Apache-2.0 con datos de SURA. Confirmar con Legal.</p></div>
+    <div class="card"><h3>Label Studio Community</h3><p>No incluye SSO ni roles: requiere un segundo login. La identidad de la app lee todo el volumen, así que se usa un volumen exclusivo.</p></div>
+    <div class="card"><h3>Región en Azure Brasil Sur</h3><p>AI Runtime (GPU serverless) no está disponible en Brasil. Lakebase, Databricks Apps y Model Serving con GPU sí. El entrenamiento va en clusters clásicos con GPU.</p></div>
+    <div class="card"><h3>Serving fija una versión</h3><p>El endpoint referencia una versión explícita del modelo, no un alias. La promoción actualiza esa versión.</p></div>
+  </div>
+  <p style="margin-top:18px;font-size:18px"><b style="color:var(--heading)">Prerrequisito:</b> <code>ai_query</code> sobre endpoints propios exige activar una preview del workspace (administrador, desde la interfaz). Aplica también al workspace de SURA.</p><p style="margin-top:8px;font-size:18px"><b style="color:var(--heading)">Siguiente paso propuesto:</b> repetir con imágenes reales de SURA en un volumen exclusivo.</p>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+<!-- 11 · Transición -->
+<section class="slide teal" id="s11">
+  <div class="label"><b>11</b> · Demo en vivo · unos 10 minutos</div>
+  <h1 style="margin-top:12px;font-size:52px">Ahora lo vemos funcionando</h1>
+  <p class="sub" style="font-size:21px;margin-top:12px">Imágenes sintéticas en <code>main.sura_labeling</code>. Modelo <code>sura_labeling_epp</code> v1 con alias <code>@champion</code>.</p>
+  <div class="agenda">
+    <div class="card"><span class="n">1</span><b>Datos en UC</b><p>Volume con fotos y un video.</p></div>
+    <div class="card"><span class="n">2</span><b>Modelo @champion</b><p>Alias en UC y endpoint de Serving.</p></div>
+    <div class="card"><span class="n">3</span><b>Preetiquetar</b><p>Job de tres tareas: frames, <code>ai_query</code> en SQL, tareas.</p></div>
+    <div class="card"><span class="n">4</span><b>Cola de revisión</b><p>Lo más dudoso primero, con la versión del modelo.</p></div>
+    <div class="card"><span class="n">5</span><b>Revisar</b><p>Corregir en Label Studio y enviar.</p></div>
+    <div class="card"><span class="n">6</span><b>Exportar</b><p>COCO, YOLO, VOC y dataset Delta.</p></div>
+  </div>
+  <div class="footer"><span>©2026 Databricks Inc. — All rights reserved</span><img alt="" src="data:image/png;base64,{{ICON}}"></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),i=0,stage=document.getElementById('stage'),notes=document.getElementById('notes');
+  function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+  function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    var a=slides[i].querySelector('.notes');notes.innerHTML='<b>Notas '+(i+1)+'/'+slides.length+'</b><br>'+(a?a.innerHTML:'');
+    if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));}
+  addEventListener('resize',fit);fit();
+  addEventListener('keydown',function(e){
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='n'||e.key==='N')notes.classList.toggle('on');});
+  addEventListener('click',function(e){if(e.target.closest('#notes'))return;show(e.clientX>innerWidth/2?i+1:i-1)});
+  addEventListener('hashchange',function(){show(parseInt(location.hash.slice(1),10)-1||0)});
+  show(parseInt(location.hash.slice(1),10)-1||0);
+  setTimeout(function(){var h=document.getElementById('hint');if(h)h.style.display='none'},6000);
+})();
+</script>
+</body>
+</html>

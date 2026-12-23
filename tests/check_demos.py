@@ -180,6 +180,21 @@ class DemoChecks(SmartChecks, TestCase):
             self.post(f'/demos/sam/{task.pk}', 404)
             self.workspace.serving_endpoints.query.assert_not_called()
 
+    def test_queue_order(self):
+        rows = []
+        for name, score in (('control', None), ('alta', .9), ('baja', .4), ('revisada', .1)):
+            row, = batch('epp', [box()])
+            row['data'].update(image=demo.IMAGE_PREFIX + f'samples/epp/{name}.png', frame_id=name, score=score)
+            if score is None:
+                row['predictions'] = []
+            rows.append(row)
+        self.files[f'{demo.READ_ROOT}/batches/epp.json'] = json.dumps(rows).encode()
+        self.post('/demos/epp/importar')
+        project = demos.get_project(self.user, 'epp')
+        self.annotate(project.tasks.get(data__frame_id='revisada'), [box()])
+        order = [row['task'].data['frame_id'] for row in self.client.get('/demos/epp').context['rows']]
+        self.assertEqual(order, ['baja', 'alta', 'control', 'revisada'])
+
     def test_import_reimport_review_export(self):
         rows = batch('epp', [box()])
         rows[0]['predictions'].append({'model_version': 'comparación', 'score': 0, 'result': []})

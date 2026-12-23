@@ -1,0 +1,12 @@
+resources:
+  model_serving_endpoints:
+    epp_endpoint:
+      name: ${var.app_name}-epp
+      config:
+        served_entities:
+          # Serving pins a numeric version. install.py resolves @champion into epp_version.
+          - entity_name: ${var.catalog}.${var.schema}.${var.prefix}_epp
+            entity_version: ${var.epp_version}
+            workload_size: Small
+            workload_type: CPU
+            scale_to_zero_enabled: ${var.epp_scale_to_zero}

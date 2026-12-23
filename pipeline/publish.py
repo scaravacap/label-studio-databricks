@@ -1,4 +1,4 @@
-"""Verifica los pesos y prueba el modelo localmente. Solo --deploy escribe en Databricks."""
+"""Verifica los pesos y prueba el modelo localmente. Solo --deploy registra el modelo en Unity Catalog."""
 
 import argparse
 import base64
@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from config import CHECKPOINTS, Config, arguments, checked, endpoint
+from config import CHECKPOINTS, Config, arguments, checked
 
 
 FIELDS = {
@@ -70,20 +70,14 @@ def smoke(kind, artifacts):
 def publish(args, artifacts):
     import mlflow
     from databricks.sdk import WorkspaceClient
-    from databricks.sdk.errors import NotFound
-    from databricks.sdk.service.serving import EndpointCoreConfigInput, ServedEntityInput
     from mlflow.models import ModelSignature
     from mlflow.types import ColSpec, Schema
 
     config = Config(args.app_name, args.catalog, args.schema)
     workspace = WorkspaceClient(profile=args.profile)
-    try:
-        workspace.serving_endpoints.get(args.endpoint)
-    except NotFound:
-        pass
-    else:
-        raise RuntimeError(f"El endpoint {args.endpoint} ya existe. Elige otro nombre.")
 
+    # MLflow artifact uploads build a bare SDK Config(); point it at the same profile.
+    os.environ["DATABRICKS_CONFIG_PROFILE"] = args.profile
     mlflow.set_tracking_uri(f"databricks://{args.profile}")
     mlflow.set_registry_uri(f"databricks-uc://{args.profile}")
     mlflow.set_experiment(config.experiment(workspace, args.experiment))
@@ -107,13 +101,9 @@ def publish(args, artifacts):
         )
     version = mlflow.register_model(logged.model_uri, name).version
     print(f"Registrado: {name}, versión {version}", flush=True)
-    entity = ServedEntityInput(
-        entity_name=name, entity_version=str(version), workload_size="Small", scale_to_zero_enabled=True,
-    )
-    workspace.serving_endpoints.create(
-        name=args.endpoint, config=EndpointCoreConfigInput(name=args.endpoint, served_entities=[entity]),
-    )
-    print(f"Creación solicitada: {args.endpoint}. Espera a que termine el despliegue en Serving.")
+    client = mlflow.MlflowClient()
+    client.set_registered_model_alias(name, "champion", version)
+    print(f"Alias @champion -> versión {version}", flush=True)
 
 
 def main():
@@ -121,11 +111,8 @@ def main():
     arguments(parser)
     parser.add_argument("kind", choices=FIELDS)
     parser.add_argument("--weights-dir", type=Path, required=True)
-    parser.add_argument("--endpoint", type=endpoint)
-    parser.add_argument("--deploy", action="store_true")
+    parser.add_argument("--deploy", action="store_true", help="Registrar el modelo y asignar @champion.")
     args = parser.parse_args()
-    if args.deploy and not args.endpoint:
-        parser.error("--deploy requiere --endpoint")
     os.environ["YOLO_AUTOINSTALL"] = "false"
     os.environ["YOLO_OFFLINE"] = "true"
     with TemporaryDirectory() as tmp:

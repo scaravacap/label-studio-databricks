@@ -1,0 +1,84 @@
+resources:
+  jobs:
+    prelabel:
+      name: ${var.app_name} - prelabel
+      tags:
+        label_studio_pipeline: ${var.app_name}
+        task: prelabel
+      max_concurrent_runs: 1
+      timeout_seconds: 1200
+      environments:
+        - environment_key: vision
+          spec:
+            environment_version: "4"
+            dependencies:
+              - opencv-python-headless==4.12.0.88
+              - label-studio-sdk==2.1.6
+      parameters:
+        - name: scenario
+          default: epp
+      tasks:
+        - task_key: frames
+          environment_key: vision
+          max_retries: 0
+          spark_python_task:
+            python_file: ../pipeline/job.py
+            parameters:
+              - frames
+              - --folder
+              - ${workspace.file_path}/pipeline
+              - --app-name
+              - ${var.app_name}
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --scenario
+              - "{{job.parameters.scenario}}"
+        # Without a YOLOE endpoint only controls and epp are supported, and only epp calls the model.
+        - task_key: is_epp
+          depends_on:
+            - task_key: frames
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.scenario}}"
+            right: epp
+        - task_key: prelabel
+          depends_on:
+            - task_key: is_epp
+              outcome: "true"
+          max_retries: 0
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../pipeline/prelabel.sql
+            parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              prefix: ${var.prefix}
+              endpoint: ${var.app_name}-epp
+              batch_id: "{{job.run_id}}"
+        - task_key: tasks
+          depends_on:
+            - task_key: prelabel
+          run_if: NONE_FAILED
+          environment_key: vision
+          max_retries: 0
+          spark_python_task:
+            python_file: ../pipeline/job.py
+            parameters:
+              - tasks
+              - --folder
+              - ${workspace.file_path}/pipeline
+              - --app-name
+              - ${var.app_name}
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --scenario
+              - "{{job.parameters.scenario}}"
+              - --batch-id
+              - "{{job.run_id}}"
+              - --epp-endpoint
+              - ${var.app_name}-epp

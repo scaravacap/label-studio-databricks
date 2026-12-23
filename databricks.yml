@@ -22,6 +22,17 @@ variables:
     description: Existing Unity Catalog schema
   prefix:
     description: App name with hyphens replaced by underscores
+  warehouse_id:
+    description: SQL warehouse that runs pipeline/prelabel.sql
+    default: ""
+  epp_version:
+    description: Model version served by the EPP endpoint (the @champion alias at deploy time)
+    default: ""
+  epp_scale_to_zero:
+    description: Let the EPP endpoint scale to zero. Use false for live demos.
+    default: true
+  experiment:
+    default: /Users/${workspace.current_user.userName}/${var.app_name}-pipeline/vision
 
 targets:
   install:
