@@ -31,6 +31,8 @@ def parse_args(argv=None):
     parser.add_argument('--admin-email', help='Usuario inicial. Por defecto, el correo del perfil')
     for role, model in MODELS.items():
         parser.add_argument(f'--{role}-endpoint', help=f'Endpoint de {model} ya desplegado')
+    parser.add_argument('--warehouse-id', help='Almacén SQL del job prelabel. Por defecto, el primero serverless')
+    parser.add_argument('--always-on', action='store_true', help='Endpoint EPP sin escalado a cero (demos en vivo)')
     parser.add_argument('--skip-samples', action='store_true', help='No copiar los ejemplos')
     parser.add_argument('--dry-run', action='store_true', help='Solo validar y mostrar el plan del DAB')
     args = parser.parse_args(argv)
@@ -51,9 +53,16 @@ def parse_args(argv=None):
     return args
 
 
-def stage(folder, endpoints):
+PIPELINE = ['job.py', 'config.py', 'frames.py', 'prelabel.py', 'prelabel.sql', 'review.py', 'review_epp.py',
+            'review_formatos.py']
+
+
+def stage(folder, endpoints, prelabel, serving):
     """Build a temporary bundle. Never sync the checkout, samples, secrets or local state."""
-    for path in ['databricks.yml', 'resources/storage.yml', 'app/app.py', 'app/app.yaml', 'app/requirements.txt']:
+    resources = ['storage', 'model', 'jobs'] + ['prelabel'] * prelabel + ['serving'] * serving
+    files = ['databricks.yml', 'app/app.py', 'app/app.yaml', 'app/requirements.txt']
+    files += [f'resources/{name}.yml' for name in resources] + [f'pipeline/{name}' for name in PIPELINE]
+    for path in files:
         (folder / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, folder / path)
     for pattern in ('app/ls_ext/*.py', 'app/ls_ext/templates/*.html'):
@@ -114,6 +123,25 @@ class Installer:
                     raise ValueError(f'Ya existe {volume}. Elige otro --app-name.')
         for name in self.args.endpoints.values():
             self.get('serving-endpoints', 'get', name)
+        self.check_adoptable(plan)
+
+    def check_adoptable(self, plan):
+        # A resource that already exists outside the bundle state would be duplicated: bind it first.
+        scope = ('--catalog-name', self.args.catalog, '--schema-name', self.args.schema)
+        checks = [
+            ('jobs.prelabel', ('jobs', 'list', '--name', f'{self.name} - prelabel'), 'job_id', None),
+            ('jobs.review', ('jobs', 'list', '--name', f'{self.name} - review'), 'job_id', None),
+            ('model_serving_endpoints.epp_endpoint', ('serving-endpoints', 'list'), 'name', f'{self.name}-epp'),
+            ('registered_models.epp_model', ('registered-models', 'list', *scope), 'full_name',
+             f'{self.variables["prefix"]}_epp'),
+        ]
+        for key, command, field, name in checks:
+            if plan.get(f'resources.{key}', {}).get('action') != 'create':
+                continue
+            for item in self.get(*command):
+                if name is None or item['name'] == name:
+                    raise ValueError(f'Ya existe {key}. Asócialo con "databricks bundle deployment bind '
+                                     f'{key.split(".")[1]} {item[field]} -t install" para adoptarlo sin duplicarlo.')
 
     def prepare_secrets(self, user_id, email, first_deploy):
         # Only inspect key names. A dedicated scope must never be shared with unrelated secrets.
@@ -139,6 +167,28 @@ class Installer:
         if 'django-secret-key' not in keys:
             self.cli('secrets', 'put-secret', self.scope, 'django-secret-key', private_input=secrets.token_urlsafe(64))
 
+    def resolve_pipeline(self):
+        """Pick the SQL warehouse and the @champion EPP version. Without them, skip prelabel or the endpoint."""
+        warehouse = self.args.warehouse_id
+        if not warehouse:
+            warehouse = next((w['id'] for w in self.get('warehouses', 'list') if w.get('enable_serverless_compute')), None)
+        if warehouse:
+            self.variables['warehouse_id'] = warehouse
+        else:
+            print('No hay almacén SQL serverless: se omite el job prelabel. Indiquen uno con --warehouse-id.')
+        if self.args.always_on:
+            self.variables['epp_scale_to_zero'] = 'false'
+        model = f'{self.args.catalog}.{self.args.schema}.{self.variables["prefix"]}_epp'
+        try:
+            version = self.get('model-versions', 'get-by-alias', model, 'champion')['version']
+        except subprocess.CalledProcessError as exc:
+            if 'does not exist' not in (exc.stderr or ''):
+                raise
+            print(f'Sin alias @champion en {model}: se omite el endpoint. Publiquen el modelo y repitan la instalación.')
+            return bool(warehouse), False
+        self.variables['epp_version'] = str(version)
+        return bool(warehouse), True
+
     def resolve_database(self):
         project = f'projects/{self.name}'
         branches = self.get('postgres', 'list-branches', project)
@@ -156,13 +206,17 @@ class Installer:
 
     def install(self):
         args = self.args
-        stage(self.folder, args.endpoints)
+        stage(self.folder, args.endpoints, *self.resolve_pipeline())
         self.get('bundle', 'validate', '--strict')
         plan = self.get('bundle', 'plan')['plan']
         for key, change in plan.items():
             print(f"{key}: {change['action']}")
         if args.dry_run:
             return
+        for key, hint in (('jobs.prelabel', 'Indica el almacén SQL con --warehouse-id para conservar el job prelabel.'),
+                          ('model_serving_endpoints.epp_endpoint', 'Restaura el alias @champion para conservar el endpoint.')):
+            if plan.get(f'resources.{key}', {}).get('action') == 'delete':
+                raise ValueError(hint)
         if any(change['action'] not in ('create', 'update', 'noop', 'skip') for change in plan.values()):
             raise ValueError('El plan contiene reemplazos, eliminaciones o cambios inesperados. Revisa el DAB.')
         self.check_names(plan)
@@ -174,6 +228,7 @@ class Installer:
         self.prepare_secrets(user['id'], email, first_deploy)
         if plan.get('resources.postgres_projects.backend', {}).get('action') == 'create':
             self.cli('bundle', 'deploy', '--select', STORAGE)
+        self.cli('workspace', 'mkdirs', f'/Users/{user["userName"]}/{self.name}-pipeline')
         endpoint = self.resolve_database()
         self.cli('bundle', 'deploy')
         app = self.get('apps', 'get', self.name)

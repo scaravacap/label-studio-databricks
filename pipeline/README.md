@@ -4,7 +4,7 @@ La app funciona sin estos jobs ni endpoints. Para exportar anotaciones de los ej
 
 ## Requisitos
 
-Instalen primero la app y las muestras sintéticas. Usen los mismos valores de `--profile`, `--app-name`, `--catalog` y `--schema` en los dos scripts locales, `jobs.py` y `publish.py`. El perfil debe estar autenticado en el workspace elegido. Los jobs usan su identidad de ejecución, sin copiar el perfil local.
+Instalen primero la app y las muestras sintéticas. Los jobs, el modelo registrado y el endpoint EPP están declarados en el DAB y los despliega `install.py`; `publish.py` solo registra el modelo. Usen los mismos valores de `--profile`, `--app-name`, `--catalog` y `--schema` en `install.py` y `publish.py`. El perfil debe estar autenticado en el workspace elegido. Los jobs usan su identidad de ejecución, sin copiar el perfil local.
 
 El prefijo es el nombre de la app con los guiones cambiados por guiones bajos. Los scripts usan dos volúmenes existentes dentro del catálogo y esquema indicados:
 
@@ -22,22 +22,18 @@ python -m pip install databricks-sdk==0.178.0
 PARAMS=(--profile etiquetado --app-name vision-lab --catalog mi_catalogo --schema mi_esquema)
 ```
 
-Para trabajar con los lotes precalculados basta con el SDK. Tras exportar una revisión en la app, instalen `review` y ejecuten el job desde el enlace que imprime:
+Para trabajar con los lotes precalculados no necesitan instalar nada más: `install.py` ya despliega los jobs. Tras exportar una revisión en la app, ejecuten `review` con **Run now** en **Jobs & Pipelines**.
 
-```bash
-python pipeline/jobs.py review "${PARAMS[@]}"
-```
-
-Los jobs declaran sus propias dependencias. Para publicar modelos, instalen también estas bibliotecas locales. Elijan versiones de `torch` y `torchvision` compatibles con su plataforma. La segunda línea solo hace falta para YOLOE, que usa `pkg_resources` a través de `openai-clip`.
+Los jobs declaran sus propias dependencias. Para registrar modelos con `publish.py`, instalen también estas bibliotecas locales. Elijan versiones de `torch` y `torchvision` compatibles con su plataforma. La segunda línea solo hace falta para YOLOE, que usa `pkg_resources` a través de `openai-clip`.
 
 ```bash
 python -m pip install 'mlflow[databricks]==3.18.2' ultralytics==8.4.237 torch torchvision numpy pandas pillow
 python -m pip install setuptools==69.5.1 openai-clip==1.0.1
 ```
 
-`--experiment` permite elegir una ruta absoluta de MLflow para `publish.py` y `review`. Si lo omiten, ambos usan `vision` dentro de `<app-name>-pipeline` en la carpeta personal de quien instala. La identidad que registra modelos necesita permisos de escritura en el experimento, de creación de modelos en Unity Catalog y de creación de endpoints.
+`--experiment` permite elegir una ruta absoluta de MLflow solo para `publish.py`. Si lo omiten, usa `vision` dentro de `<app-name>-pipeline` en la carpeta personal de quien instala. El job `review` siempre usa esa ruta por defecto. La identidad que registra modelos necesita permisos de escritura en el experimento y de creación de modelos en Unity Catalog.
 
-## Crear solo los endpoints necesarios
+## Registrar los modelos y crear el endpoint
 
 Descarguen los archivos del modelo elegido fuera del repositorio. Conserven sus nombres y pasen la carpeta local en `--weights-dir`. Los enlaces apuntan a los distribuidores originales. `publish.py` verifica el SHA-256 antes de cargar cada archivo.
 
@@ -49,15 +45,16 @@ Descarguen los archivos del modelo elegido fuera del repositorio. Conserven sus 
 Revisen las licencias de cada modelo, [Ultralytics](https://www.ultralytics.com/license), [MobileCLIP](https://github.com/apple/ml-mobileclip) y [SAM 2](https://github.com/facebookresearch/sam2) antes de desplegar. El repositorio no incluye pesos.
 
 1. Elijan `epp`, `yoloe` o `sam` como argumento posicional de `publish.py`. Sin `--deploy`, el script verifica los archivos y prueba una imagen sintética local.
-2. Para publicar, añadan `--deploy` y `--endpoint` con un nombre disponible en ese workspace. El script registra una versión de `<prefijo>_<modelo>` y solicita un endpoint CPU Small con escalado a cero. Si el endpoint existe, el script se detiene.
-3. Esperen en **Serving** hasta que el endpoint muestre `READY` y termine la actualización. Cada endpoint debe servir una sola versión. El primer uso después de un periodo de inactividad puede tardar.
+2. Para registrar, añadan `--deploy`. El script crea una versión de `<prefijo>_<modelo>` en Unity Catalog y la marca con el alias `@champion`. Es un arranque de demo, no el flujo `@challenger` → evaluación → promoción. El script no crea endpoints.
+3. **EPP:** `install.py` resuelve `@champion` en la versión numérica (Model Serving fija un número, no un alias) y el DAB crea o actualiza el endpoint `<app-name>-epp`, CPU Small. Para servir una versión nueva, repitan `publish.py epp ... --deploy` y luego `install.py`. Sin alias `@champion`, el instalador omite el endpoint y lo avisa. Con `--always-on` el endpoint no escala a cero, lo que evita el arranque en frío en una demo en vivo, pero consume CPU hasta que lo apaguen o repitan la instalación sin esa opción.
+4. **YOLOE y SAM 2:** el DAB no los declara. Después de `publish.py`, creen el endpoint desde **Serving** con la versión `@champion` y conéctenlo con `--yoloe-endpoint` o `--sam-endpoint`.
+5. Esperen en **Serving** hasta que el endpoint muestre `READY` y termine la actualización. Cada endpoint debe servir una sola versión. El primer uso después de un periodo de inactividad puede tardar.
 
-Ejemplo para los tres modelos, con los cuatro archivos en `$HOME/vision-weights`. Ejecuten solo las líneas de los modelos que quieran desplegar. Los nombres de los endpoints deben estar disponibles.
+Ejemplo para EPP, con los cuatro archivos en `$HOME/vision-weights`, y luego el endpoint desde el DAB:
 
 ```bash
-python pipeline/publish.py epp "${PARAMS[@]}" --weights-dir "$HOME/vision-weights" --deploy --endpoint vision-lab-epp
-python pipeline/publish.py yoloe "${PARAMS[@]}" --weights-dir "$HOME/vision-weights" --deploy --endpoint vision-lab-yoloe
-python pipeline/publish.py sam "${PARAMS[@]}" --weights-dir "$HOME/vision-weights" --deploy --endpoint vision-lab-sam
+python pipeline/publish.py epp "${PARAMS[@]}" --weights-dir "$HOME/vision-weights" --deploy
+python install.py "${PARAMS[@]}" --always-on
 ```
 
 ## Conectar Smart Select al editor
@@ -76,29 +73,31 @@ La solicitud a SAM 2 lleva `image_b64` y `prompt_json` con `point: [x, y]` o `bo
 
 ## Generar y revisar lotes
 
-`jobs.py` instala un job por vez, con el argumento posicional `prelabel` o `review`. Muestra el enlace al job, sin ejecutarlo ni programarlo. Repetir la instalación actualiza el código y la configuración del mismo job. Inicien cada corrida con **Run now** en **Jobs & Pipelines**.
+`install.py` despliega dos jobs manuales, `<app-name> - prelabel` y `<app-name> - review`. Sin almacén SQL omite `prelabel` (vean `--warehouse-id` en el [README](../README.md#instalación)). No se ejecutan ni se programan: inicien cada corrida con **Run now** en **Jobs & Pipelines**. Repetir la instalación actualiza el código y la configuración. Los jobs usan los archivos de `pipeline/` que el bundle sincroniza en el workspace.
 
-```bash
-python pipeline/jobs.py prelabel "${PARAMS[@]}" --epp-endpoint vision-lab-epp --yoloe-endpoint vision-lab-yoloe
-```
+`prelabel` tiene tres tareas encadenadas:
 
-Para `prelabel`, pasen `--epp-endpoint`, `--yoloe-endpoint` o ambos según los modelos disponibles. El parámetro `scenario` decide qué lote actualizar:
+1. `frames`: muestrea el video una vez por segundo con OpenCV y omite fotogramas casi idénticos.
+2. `prelabel`: ejecuta [`prelabel.sql`](prelabel.sql) en un almacén SQL. Llama a `ai_query` sobre el endpoint `<app-name>-epp` y guarda cada respuesta, o su error, en `<prefijo>_prelabels`. Solo corre con `scenario=epp`.
+3. `tasks`: lee esa tabla y arma los lotes de Label Studio, de menor a mayor confianza.
 
-- `controls`: funciona sin endpoints. Conserva las tareas del lote EPP y añade `obra_02`, `obra_03` y `obra_05` sin predicciones. Es el valor inicial si omiten ambos endpoints.
+El parámetro `scenario` decide qué lote actualizar. Sin endpoints de YOLOE, usen `controls` o `epp`:
+
+- `controls`: funciona sin endpoints. Conserva las tareas del lote EPP y añade `obra_02`, `obra_03` y `obra_05` sin predicciones.
 - `epp`: usa el detector EPP sobre los JPG de entrenamiento y una muestra por segundo del video. Omite fotogramas casi idénticos y añade los tres controles sin inferencia.
 - `bobinas`: compara el texto `steel coil` con una caja de referencia usando YOLOE.
 - `cunas`: usa YOLOE sobre la imagen completa y, si el manifiesto incluye un recorte, devuelve su máscara al encuadre original.
 - `sam`: prepara las máscaras iniciales con YOLOE. La app consulta SAM al corregirlas.
 - `all`: ejecuta los cuatro escenarios de visión. Requiere EPP y YOLOE.
 
-Con un solo endpoint, `scenario` empieza en `epp` o `bobinas`, según corresponda. Con ambos empieza en `all`. Las imágenes reservadas no pasan por `ai_query`. El job guarda respuestas y errores en `<prefijo>_predictions` y conserva los lotes previos si falla una inferencia.
+El valor inicial es `epp`. Las imágenes reservadas no pasan por `ai_query`. La tabla `<prefijo>_prelabels` conserva las respuestas y errores de cada corrida (`batch_id`), y el job conserva los lotes previos si falla una inferencia.
 
 En la app, abran el proyecto correspondiente y pulsen **Actualizar lote**. Para cambiar una referencia, dibujen una caja en **Referencias**, guárdenla y seleccionen **Usar como referencia** antes de repetir el escenario. El lote de pose usa los puntos incluidos en las muestras.
 
 ## Exportar y, si hace falta, entrenar
 
 1. En Label Studio, revisen las regiones y pulsen **Submit**. Si quieren entrenar, ejecuten primero `prelabel` con `controls` o `epp` y actualicen el lote. Dibujen manualmente las cajas de los tres controles y revisen al menos una imagen de entrenamiento con objetos. En cada proyecto, pulsen **Actualizar lista** y **Exportar revisadas**.
-2. Instalen `review` con `jobs.py`. La primera corrida con `train=false` solo exporta. No requiere pesos. Comprueben `controles_faltantes` e `incidencias` en `samples/revisiones/<run_id>/resumen.json` del volumen de intercambio.
+2. Ejecuten el job `review`. La primera corrida con `train=false` solo exporta. No requiere pesos. Comprueben `controles_faltantes` e `incidencias` en `samples/revisiones/<run_id>/resumen.json` del volumen de intercambio.
 3. Para ajustar EPP, suban el `yolo11m_safety.pt` verificado a `samples/weights/` del volumen de imágenes. Elijan `train=true` y un número positivo de épocas en `epochs` (por defecto, 3). El job vuelve a verificar el SHA-256 antes de cargar el modelo.
 
 `review` lee exclusivamente las exportaciones de la app. Exige anotaciones enviadas con autor y descarta borradores, cancelaciones, predicciones y vistas inconclusas. Si hay varias revisiones, solo acepta una adjudicación `ground_truth`. Los controles con predicciones quedan excluidos. Sin cajas humanas en `train` y en cada control, el job omite el ajuste.
@@ -107,4 +106,19 @@ Cada corrida identifica el dataset con el ID de MLflow. La tabla `<prefijo>_data
 
 El ajuste solo consume `images/train`, incluidos sus reflejos horizontales. El job comprueba que las escenas, clips y contenidos no crucen particiones. Compara la última época con el modelo base sobre los tres controles, con confianza mínima de 0,20 e intersección sobre unión mínima de 0,50. Registramos las métricas y el candidato en MLflow. `segunda_seleccion.json` propone imágenes pendientes para otra revisión. El candidato no recibe tráfico ni modifica el endpoint.
 
-Los jobs, los endpoints y el almacenamiento generan costos independientes de la app. Si dejan de usar el pipeline, retiren los jobs y endpoints desde el workspace y revisen qué modelos, tablas y artefactos quieren conservar. El instalador base no administra estos recursos.
+Los jobs, los endpoints y el almacenamiento generan costos independientes de la app. Si dejan de usar el pipeline, retiren los jobs y endpoints desde el workspace y revisen qué modelos, tablas y artefactos quieren conservar.
+
+## Adoptar recursos que ya existen
+
+Si los jobs, el modelo o el endpoint se crearon antes con otro método (por ejemplo, con los scripts anteriores `jobs.py` y `publish.py`), el instalador se detiene con el comando exacto, porque un despliegue los duplicaría. Asócienlos al bundle una sola vez, desde la raíz del repositorio y con las mismas variables que usa el instalador. El nombre de cada recurso se conserva, así que el despliegue siguiente los actualiza en el mismo lugar. No se pierden datos: los jobs solo guardan configuración y el modelo conserva sus versiones.
+
+```bash
+export BUNDLE_VAR_app_name=vision-lab BUNDLE_VAR_prefix=vision_lab BUNDLE_VAR_catalog=mi_catalogo \
+  BUNDLE_VAR_schema=mi_esquema BUNDLE_VAR_warehouse_id=<id-del-almacen> BUNDLE_VAR_epp_version=<version-champion>
+databricks bundle deployment bind prelabel <job_id> -t install --profile etiquetado --auto-approve
+databricks bundle deployment bind review <job_id> -t install --profile etiquetado --auto-approve
+databricks bundle deployment bind epp_model mi_catalogo.mi_esquema.vision_lab_epp -t install --profile etiquetado --auto-approve
+databricks bundle deployment bind epp_endpoint vision-lab-epp -t install --profile etiquetado --auto-approve
+```
+
+Obtengan los `job_id` con `databricks jobs list --name "vision-lab - prelabel"`. Tras asociar, `install.py --dry-run` ya no debe mostrar `create` en esos recursos. El endpoint se actualiza en sitio; si usaban `--always-on`, repitan esa opción para no activar el escalado a cero.

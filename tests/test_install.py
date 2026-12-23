@@ -24,8 +24,12 @@ class InstallChecks(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.flags = '--profile test --catalog demo --schema data --app-name ls-lab'.split()
-        self.actions = {'resources.' + k: {'action': 'create'}
-                        for k in ['apps.label_studio', *install.STORAGE.split(',')]}
+        self.actions = {'resources.' + k: {'action': 'create'} for k in [
+            'apps.label_studio', *install.STORAGE.split(','), 'jobs.prelabel', 'jobs.review',
+            'registered_models.epp_model', 'model_serving_endpoints.epp_endpoint']}
+        self.champion = 3
+        self.serverless = True
+        self.existing = {}
         self.calls = []
         self.endpoint_checks = []
         self.keys = set()
@@ -56,12 +60,24 @@ class InstallChecks(unittest.TestCase):
             'apps get': {'url': 'https://app.example.test/', 'service_principal_client_id': 'app-id',
                          'app_status': {'state': 'RUNNING'}},
             'serving-endpoints get': {},
+            'warehouses list': [{'id': 'classic', 'enable_serverless_compute': False},
+                                {'id': 'wh-1', 'enable_serverless_compute': self.serverless}],
+            'jobs list': [j for j in self.existing.get('jobs', []) if j['settings']['name'] == cmd[cmd.index('--name') + 1]]
+            if '--name' in cmd else [],
+            'serving-endpoints list': self.existing.get('endpoints', []),
+            'registered-models list': self.existing.get('models', []),
+            'model-versions get-by-alias': {'version': str(self.champion)},
         }
         if op == 'bundle validate':
             staged = kwargs['cwd'] / 'databricks.yml'
             self.assertEqual(staged.read_bytes(), (install.ROOT / 'databricks.yml').read_bytes())
             overlay = kwargs['cwd'] / 'resources/optional.yml'
             self.overlay = json.loads(overlay.read_text()) if overlay.exists() else None
+            self.staged = {path.name for path in (kwargs['cwd'] / 'resources').glob('*.yml')}
+            self.pipeline = {path.name for path in (kwargs['cwd'] / 'pipeline').iterdir()}
+            self.variables = {k: v for k, v in kwargs['env'].items() if k.startswith('BUNDLE_VAR_')}
+        elif op == 'model-versions get-by-alias' and self.champion is None:
+            raise subprocess.CalledProcessError(1, cmd, stderr="Registered Model Alias 'champion' does not exist.")
         elif op == 'serving-endpoints get':
             self.endpoint_checks.append(cmd[5])
             if cmd[5] == 'missing':
@@ -106,6 +122,50 @@ class InstallChecks(unittest.TestCase):
         self.assertNotIn('secrets put-secret', self.calls)
         self.assertNotIn('fs cp', self.calls)
         self.assertEqual(self.prompt.call_count, 2)
+
+    def test_pipeline_resources(self):
+        self.deploy('--always-on')
+        self.assertEqual(self.staged, {'storage.yml', 'model.yml', 'jobs.yml', 'prelabel.yml', 'serving.yml'})
+        self.assertEqual(self.pipeline, {'job.py', 'prelabel.sql', 'config.py', 'frames.py', 'prelabel.py', 'review.py',
+                                         'review_epp.py', 'review_formatos.py'})
+        self.assertEqual((self.variables['BUNDLE_VAR_warehouse_id'], self.variables['BUNDLE_VAR_epp_version'],
+                          self.variables['BUNDLE_VAR_epp_scale_to_zero']), ('wh-1', '3', 'false'))
+        self.assertIn('workspace mkdirs', self.calls)
+
+    def test_no_champion_skips_endpoint(self):
+        self.champion = None
+        self.deploy('--warehouse-id', 'mine')
+        self.assertNotIn('serving.yml', self.staged)
+        self.assertEqual(self.variables['BUNDLE_VAR_warehouse_id'], 'mine')
+        self.assertIn('Sin alias @champion', self.output.getvalue())
+
+    def test_no_serverless_warehouse_skips_prelabel(self):
+        self.serverless = False
+        self.deploy()
+        self.assertEqual(self.staged, {'storage.yml', 'model.yml', 'jobs.yml', 'serving.yml'})
+        self.assertNotIn('BUNDLE_VAR_warehouse_id', self.variables)
+        self.assertIn('se omite el job prelabel', self.output.getvalue())
+
+    def test_rerun_that_drops_optional_resource_names_the_fix(self):
+        for key, hint in (('jobs.prelabel', '--warehouse-id'), ('model_serving_endpoints.epp_endpoint', '@champion')):
+            with self.subTest(key=key):
+                self.actions = {f'resources.{key}': {'action': 'delete'}}
+                with self.assertRaisesRegex(ValueError, hint):
+                    self.deploy()
+                self.assertNotIn('bundle deploy', self.calls)
+
+    def test_existing_resources_must_be_bound(self):
+        for kind, item, command in (
+            ('jobs', {'job_id': 7, 'settings': {'name': 'ls-lab - review'}}, 'bind review 7'),
+            ('endpoints', {'name': 'ls-lab-epp'}, 'bind epp_endpoint ls-lab-epp'),
+            ('models', {'name': 'ls_lab_epp', 'full_name': 'demo.data.ls_lab_epp'}, 'bind epp_model demo.data.ls_lab_epp'),
+        ):
+            with self.subTest(kind=kind):
+                self.existing = {kind: [item]}
+                with self.assertRaisesRegex(ValueError, command):
+                    self.deploy()
+                self.prompt.assert_not_called()
+                self.assertNotIn('bundle deploy', self.calls)
 
     def test_smart_select_bindings_and_runtime(self):
         env = dict(PGHOST='host', PGDATABASE='db', PGUSER='user', SECRET_KEY=self.password,
@@ -163,7 +223,7 @@ class InstallChecks(unittest.TestCase):
 
     def test_no_writes_for_preview_or_replacement(self):
         self.deploy('--dry-run')
-        self.assertEqual(self.calls, ['bundle validate', 'bundle plan'])
+        self.assertEqual(self.calls, ['warehouses list', 'model-versions get-by-alias', 'bundle validate', 'bundle plan'])
         self.actions['resources.volumes.images']['action'] = 'replace'
         with self.assertRaises(ValueError):
             self.deploy()

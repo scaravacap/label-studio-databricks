@@ -1,0 +1,45 @@
+resources:
+  jobs:
+    review:
+      name: ${var.app_name} - review
+      tags:
+        label_studio_pipeline: ${var.app_name}
+        task: review
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      environments:
+        - environment_key: vision
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ultralytics-opencv-headless==8.4.237
+              - mlflow>=3.4,<4
+              - pyyaml>=6
+              - --extra-index-url https://download.pytorch.org/whl/cpu torch==2.9.1+cpu torchvision==0.24.1+cpu
+      parameters:
+        - name: train
+          default: "false"
+        - name: epochs
+          default: "3"
+      tasks:
+        - task_key: review
+          environment_key: vision
+          max_retries: 0
+          spark_python_task:
+            python_file: ../pipeline/job.py
+            parameters:
+              - review
+              - --folder
+              - ${workspace.file_path}/pipeline
+              - --app-name
+              - ${var.app_name}
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --experiment
+              - ${var.experiment}
+              - --train
+              - "{{job.parameters.train}}"
+              - --epochs
+              - "{{job.parameters.epochs}}"

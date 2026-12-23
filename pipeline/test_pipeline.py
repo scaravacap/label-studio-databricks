@@ -14,7 +14,7 @@ import numpy as np
 import yaml
 from PIL import Image
 
-import jobs
+import frames
 import prelabel
 import publish
 import review
@@ -81,41 +81,12 @@ class Pipeline(unittest.TestCase):
 
     def test_local_model_check_does_not_deploy(self):
         args = ["publish.py", "sam", "--profile", "test", "--catalog", "cat", "--schema", "vision",
-                "--app-name", "demo-app", "--weights-dir", str(self.base), "--endpoint", "test"]
+                "--app-name", "demo-app", "--weights-dir", str(self.base)]
         with (patch.dict("os.environ"), patch("sys.argv", args), patch.object(publish, "artifacts_for"),
               patch.object(publish, "smoke") as smoke, patch.object(publish, "publish") as deploy):
             publish.main()
             smoke.assert_called_once()
             deploy.assert_not_called()
-
-    def test_existing_job_is_not_adopted(self):
-        workspace = MagicMock()
-        workspace.current_user.me.return_value.user_name = "test"
-        workspace.jobs.list.return_value = [SimpleNamespace(job_id=1)]
-        workspace.jobs.get.return_value.settings.tags = {}
-        args = SimpleNamespace(app_name="demo-app", catalog="cat", schema="vision", job="prelabel",
-                               epp_endpoint=None, yoloe_endpoint=None)
-        with self.assertRaises(RuntimeError):
-            jobs.deploy(workspace, args)
-        workspace.workspace.upload.assert_not_called()
-        workspace.jobs.reset.assert_not_called()
-
-    def test_serverless_job_settings(self):
-        cfg = Config("demo-app", "catalog", "schema")
-        for kind, options, default in (
-            ("review", {"experiment": "/experiments/test"}, "false"),
-            ("prelabel", {}, "controls"),
-            ("prelabel", {"epp_endpoint": "test"}, "epp"),
-            ("prelabel", {"yoloe_endpoint": "test"}, "bobinas"),
-            ("prelabel", {"epp_endpoint": "a", "yoloe_endpoint": "b"}, "all"),
-        ):
-            spec = jobs.JobSettings(**jobs.settings(cfg, kind, "/Workspace/tests", **options)).as_dict()
-            self.assertNotIn("schedule", spec)
-            self.assertEqual(spec["parameters"][0]["default"], default)
-            task = spec["tasks"][0]["spark_python_task"]
-            self.assertNotIn("--profile", task["parameters"])
-            self.assertEqual(task["python_file"], "/Workspace/tests/job.py")
-            self.assertEqual(spec["environments"][0]["spec"]["environment_version"], "4")
 
     def test_controls_without_endpoint(self):
         existing = prelabel.task_for(self.rows[0])
@@ -145,20 +116,96 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             prelabel.read_image(self.root.parent, str(self.root / "../epp/obra_01.jpg"))
 
-    def test_inference_failure_preserves_batch(self):
-        self.batch.write_text("[]")
+    def test_rest_fallback_when_ai_query_disabled(self):
+        pending = [(None, "epp", "detector", {"image_b64": "a"}, None),
+                   (None, "epp", "detector", {"image_b64": "b"}, None)]
+        spark = MagicMock()
+        spark.sql.return_value.collect.side_effect = RuntimeError(
+            "403 This feature is either not supported or it has been disabled explicitly for ai_query.")
+        with patch("databricks.sdk.WorkspaceClient") as client:
+            client.return_value.serving_endpoints.query.side_effect = [
+                SimpleNamespace(predictions=['{"objects": []}']), RuntimeError("boom")]
+            replies = list(prelabel.sql_infer(spark, "test", pending))
+        self.assertEqual(replies, [(0, '{"objects": []}', None), (1, None, "boom")])
+        spark.sql.return_value.collect.side_effect = RuntimeError("other")
+        with self.assertRaisesRegex(RuntimeError, "other"):
+            list(prelabel.sql_infer(spark, "test", pending))
+
+    def serving(self):
         serving = MagicMock()
         serving.state.ready.value = "READY"
         serving.state.config_update.value = "NOT_UPDATING"
-        serving.config.served_entities = [SimpleNamespace(entity_version="1")]
-        with patch("databricks.sdk.WorkspaceClient") as client, patch.object(prelabel, "frames", return_value=[]), \
-                patch.object(prelabel, "sql_infer", return_value=[(0, None, "error")]):
-            client.return_value.serving_endpoints.get.return_value = serving
-            with self.assertRaisesRegex(RuntimeError, "errores"):
+        serving.config.served_entities = [SimpleNamespace(entity_name="cat.vision.lab_epp", entity_version="1")]
+        return serving
+
+    def epp_inputs(self):
+        """Filas como las que escribe frames.py y respuestas como las de prelabel.sql."""
+        frame = dict(id="nvr_00024", group="epp", scene="obra.mp4", split="train", time_ms=1000,
+                     path=str(self.root / "frames/nvr_00024.jpg"), width=100, height=80)
+        (self.root / "frames").mkdir()
+        (self.root / "frames/frames.json").write_text(json.dumps([frame]))
+        rows = [r for r in self.rows if r["id"] not in CONTROLS] + [frame]
+        replies = [dict(path=r["path"], frame_id=r["id"], error=None, model_version="test", batch_id="7",
+                        pred=json.dumps({"width": 100, "height": 80, "objects": [
+                            dict(box=[0, 5, 30, 40], label="Casco", score=round(0.2 * i, 2))]}))
+                   for i, r in enumerate(rows)]
+        return rows, frame, replies
+
+    def test_prelabels_rows_match_old_batches(self):
+        rows, frame, replies = self.epp_inputs()
+        version = "cat.vision.lab_epp:v1:detector"
+        # Old path: one request per wanted EPP row, in manifest order, answered by the same payloads.
+        by_path = {r["path"]: r["pred"] for r in replies}
+        old = [(row, version, None, json.loads(by_path[row["path"]]))
+               for row in self.rows + [frame] if row["group"] == "epp" and prelabel.wanted(row)]
+        new = prelabel.parse_prelabels(replies[::-1], self.rows + [frame], version, "t", "7")
+        self.assertEqual(prelabel.make_batches(new), prelabel.make_batches(old))
+        epp, = prelabel.make_batches(new).values()
+        self.assertEqual([t["data"]["frame_id"] for t in epp], ["obra_01", "obra_04", "nvr_00024"])
+        self.assertEqual(epp[0]["predictions"][0]["model_version"], version)
+        for broken in ([dict(replies[0], error="boom", pred=None)] + replies[1:], replies[1:],
+                       replies + [dict(replies[0], path=self.rows[1]["path"])], replies + replies[:1]):
+            with self.assertRaises(RuntimeError):
+                prelabel.parse_prelabels(broken, self.rows + [frame], version, "t", "7")
+
+    def test_epp_batch_from_prelabels_table(self):
+        _, _, replies = self.epp_inputs()
+        self.spark.sql.return_value.collect.return_value = [MagicMock(asDict=lambda r=r: r) for r in replies]
+        with patch("databricks.sdk.WorkspaceClient") as client:
+            client.return_value.serving_endpoints.get.return_value = self.serving()
+            with self.assertRaisesRegex(ValueError, "batch-id"):
                 prelabel.run(self.spark, self.config, "epp", epp_endpoint="test")
+            prelabel.run(self.spark, self.config, "epp", epp_endpoint="test", batch_id="7")
+        query, = self.spark.sql.call_args.args
+        self.assertIn("FROM prelabels WHERE batch_id = :batch_id", query)
+        self.assertEqual(self.spark.sql.call_args.kwargs, {"args": {"batch_id": "7"}})
+        tasks = json.loads(self.batch.read_text())
+        self.assertEqual([t["data"]["frame_id"] for t in tasks[:3]], ["obra_01", "obra_04", "nvr_00024"])
+        self.assertEqual({t["data"]["frame_id"] for t in tasks[3:]}, CONTROLS)
+        self.spark.createDataFrame.assert_not_called()
+
+    def test_inference_failure_preserves_batch(self):
+        self.batch.write_text("[]")
+        _, _, replies = self.epp_inputs()
+        replies[0].update(pred=None, error="Only base64 data is allowed")
+        self.spark.sql.return_value.collect.return_value = [MagicMock(asDict=lambda r=r: r) for r in replies]
+        with patch("databricks.sdk.WorkspaceClient") as client:
+            client.return_value.serving_endpoints.get.return_value = self.serving()
+            with self.assertRaisesRegex(RuntimeError, "errores"):
+                prelabel.run(self.spark, self.config, "epp", epp_endpoint="test", batch_id="7")
         self.assertEqual(self.batch.read_text(), "[]")
+
+    def test_python_path_history(self):
+        pending = [(self.rows[0], "yoloe", "texto", {"image_b64": "a"}, None)]
+        with patch("databricks.sdk.WorkspaceClient") as client, \
+                patch.object(prelabel, "sql_infer", return_value=[(0, None, "error")]):
+            client.return_value.serving_endpoints.get.return_value = self.serving()
+            with self.assertRaisesRegex(RuntimeError, "errores"):
+                prelabel.infer(self.spark, {"yoloe": "test"}, pending, {}, "predictions")
         writer = self.spark.createDataFrame.return_value.write.format.return_value.mode.return_value
         writer.saveAsTable.assert_called_once_with("predictions")
+        history, _ = self.spark.createDataFrame.call_args.args
+        self.assertEqual(history[0][5], "cat.vision.lab_epp:v1:texto")
 
     def test_visual_text_and_crop_prompts(self):
         rows = [dict(self.rows[0], group="bobinas", id="bobinas_03"),
@@ -189,11 +236,12 @@ class Pipeline(unittest.TestCase):
         video = [(True, np.full((80, 100, 3), v, np.uint8)) for v in (0, 0, 0, 50, 100)]
         cap.read.side_effect = [*video, (False, None)]
         with patch.object(cv2, "VideoCapture", return_value=cap):
-            frames = list(prelabel.frames(self.root))
-        self.assertEqual([r["time_ms"] for r in frames], [0, 2000])
-        self.batch.write_text(json.dumps([prelabel.task_for(r) for r in frames]))
+            frames.run(self.config, "epp")
+        rows = json.loads((self.root / "frames/frames.json").read_text())
+        self.assertEqual([r["time_ms"] for r in rows], [0, 2000])
+        self.batch.write_text(json.dumps([prelabel.task_for(r) for r in rows]))
         inventory = review._manifiesto(self.root)
-        for row in frames:
+        for row in rows:
             self.assertEqual(inventory[Path(row["path"])]["split"], "train")
         cap.release.assert_called_once()
 

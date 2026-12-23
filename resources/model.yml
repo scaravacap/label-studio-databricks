@@ -1,0 +1,9 @@
+resources:
+  registered_models:
+    epp_model:
+      catalog_name: ${var.catalog}
+      schema_name: ${var.schema}
+      name: ${var.prefix}_epp
+      comment: YOLO EPP served by the ${var.app_name}-epp endpoint. The champion alias is set by pipeline/publish.py.
+      lifecycle:
+        prevent_destroy: true

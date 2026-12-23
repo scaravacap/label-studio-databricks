@@ -173,7 +173,9 @@ def page(request, slug='epp'):
             'task': task, 'predictions': predictions, 'reviews': len(annotations),
             'mine': [a for a in annotations if a.completed_by_id == request.user.pk],
         })
-    rows.sort(key=lambda row: (bool(row['reviews']), row['task'].data['score'] or 0))
+    # Unreviewed predictions first, lowest confidence first; unscored controls after them; reviewed last.
+    rows.sort(key=lambda row: (bool(row['reviews']), row['task'].data['score'] is None,
+                               row['task'].data['score'] or 0))
     return render(request, 'demos.html', {
         'slug': slug, 'title': demo.TITLES[slug], 'project': project, 'rows': rows,
         'sam_enabled': bool(demo.SAM_ENDPOINT),

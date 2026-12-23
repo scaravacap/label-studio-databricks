@@ -1,4 +1,4 @@
-"""Fotogramas y JPG a predicciones de Label Studio mediante ai_query."""
+"""Respuestas de ai_query a lotes de Label Studio: EPP desde prelabel.sql, YOLOE y SAM desde Spark."""
 
 import base64
 import hashlib
@@ -8,48 +8,11 @@ import uuid
 from pathlib import Path
 from urllib.parse import unquote
 
-import cv2
 import numpy as np
 from label_studio_sdk.converter.brush import mask2rle
 from PIL import Image
 
 from config import CONTROLS, controls, endpoint, sha256
-
-
-def frames(root):
-    """Muestrea el clip cada segundo y omite repeticiones cercanas."""
-    folder = root / "frames"
-    folder.mkdir(exist_ok=True)
-    clip = root / "epp/obra.mp4"
-    cap = cv2.VideoCapture(str(clip))
-    try:
-        fps = cap.get(cv2.CAP_PROP_FPS)
-        if not cap.isOpened() or not np.isfinite(fps) or fps <= 0:
-            raise ValueError(f"No pude abrir {clip}")
-        i, last = 0, None
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            index, i = i, i + 1
-            if index % max(1, round(fps)):
-                continue
-            tile = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (64, 48))
-            if last is not None and cv2.absdiff(tile, last).mean() < 1:
-                continue
-            last = tile
-            path = folder / f"nvr_{index:05d}.jpg"
-            encoded, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 92])
-            if not encoded:
-                raise ValueError("Falló la conversión a JPEG")
-            path.write_bytes(buf.tobytes())
-            yield dict(id=path.stem, group="epp", scene=clip.name, split="train",
-                       time_ms=round(index * 1000 / fps), path=str(path),
-                       width=frame.shape[1], height=frame.shape[0])
-        if last is None:
-            raise ValueError("El video no produjo fotogramas")
-    finally:
-        cap.release()
 
 
 def read_image(volume, uri):
@@ -63,9 +26,14 @@ def b64(data):
     return base64.b64encode(data).decode("ascii")
 
 
+def wanted(row):
+    """Mismo criterio que prelabel.sql: sin controles ni referencias."""
+    return row["split"] in {"batch", "train", "interactive"} and row["id"] not in CONTROLS
+
+
 def requests_for(volume, rows, refs):
     for row in rows:
-        if row["split"] not in {"batch", "train", "interactive"} or row["id"] in CONTROLS:
+        if not wanted(row):
             continue
         raw = read_image(volume, row["path"])
         data = {"image_b64": b64(raw)}
@@ -155,16 +123,78 @@ def make_batches(outputs):
     return batches
 
 
+def parse_prelabels(replies, rows, version, table, batch_id):
+    """Asocia las filas de <prefijo>_prelabels al manifiesto, en el formato de make_batches."""
+    expected = {row["path"]: row for row in rows if row["group"] == "epp" and wanted(row)}
+    preds = {}
+    for reply in replies:
+        if reply["path"] not in expected or reply["path"] in preds or reply["error"] or not reply["pred"]:
+            raise RuntimeError(f"Lote {batch_id}: revisa los errores en {table}. Conservé los lotes anteriores.")
+        preds[reply["path"]] = json.loads(reply["pred"])
+    if preds.keys() != expected.keys():
+        raise RuntimeError(f"Lote {batch_id}: faltan {len(expected) - len(preds)} imágenes en {table}")
+    return [(row, version, None, preds[path]) for path, row in expected.items()]
+
+
+def served(workspace, name):
+    """Modelo y versión de UC del endpoint, para rastrear cada predicción hasta el registro."""
+    deployed = workspace.serving_endpoints.get(name)
+    if deployed.state.ready.value != "READY" or deployed.state.config_update.value != "NOT_UPDATING":
+        raise RuntimeError(f"{name}: espera a que termine el despliegue")
+    entity, = deployed.config.served_entities
+    return f"{entity.entity_name}:v{entity.entity_version}"
+
+
+def table_outputs(spark, config, batch_id, name, rows):
+    from databricks.sdk import WorkspaceClient
+
+    table = config.table("prelabels")
+    replies = spark.sql(f"SELECT path, pred, error FROM {table} WHERE batch_id = :batch_id",
+                        args={"batch_id": batch_id}).collect()
+    version = f"{served(WorkspaceClient(), name)}:detector"
+    outputs = parse_prelabels([reply.asDict() for reply in replies], rows, version, table, batch_id)
+    print(f"Lote {batch_id}: {len(outputs)} inferencias de prelabel.sql")
+    return outputs
+
+
 def sql_infer(spark, name, pending):
     """Transfiere los bytes como columnas y acota cada relación local de Spark Connect."""
+    # shortcut: YOLOE and SAM prompts (reference image, crops) are still built in Python and sent
+    # through ai_query here, with the REST fallback; move them to a SQL task like prelabel.sql.
     args = ", ".join(f"'{field}', {field}" for field in pending[0][3])
     query = f"""SELECT idx, ai_query('{endpoint(name)}', named_struct({args}),
                  returnType => 'STRING', failOnError => false) AS result FROM vision_inputs"""
     for start in range(0, len(pending), 6):
         source = [dict(idx=start + i, **r[3]) for i, r in enumerate(pending[start:start+6])]
         spark.createDataFrame(source).createOrReplaceTempView("vision_inputs")
-        for reply in spark.sql(query).collect():
+        try:
+            replies = spark.sql(query).collect()
+        except Exception as exc:
+            if AI_QUERY_DISABLED not in str(exc):
+                raise
+            # shortcut: workspace preview "AI Query for Custom Models and External Models" is off;
+            # call the same endpoint over REST until an admin enables it.
+            print(f"fallback: REST ({name}): ai_query a modelos propios está desactivado en este workspace")
+            for idx, payload, error in rest_infer(name, pending[start:]):
+                yield start + idx, payload, error
+            return
+        for reply in replies:
             yield reply.idx, reply.result.result, reply.result.errorMessage
+
+
+AI_QUERY_DISABLED = "disabled explicitly for ai_query"
+
+
+def rest_infer(name, pending):
+    from databricks.sdk import WorkspaceClient
+
+    serving = WorkspaceClient().serving_endpoints
+    for idx, request in enumerate(pending):
+        try:
+            payload, = serving.query(endpoint(name), dataframe_records=[request[3]]).predictions
+            yield idx, payload, None
+        except Exception as exc:
+            yield idx, None, str(exc)
 
 
 def infer(spark, endpoints, requests, refs, table):
@@ -177,13 +207,10 @@ def infer(spark, endpoints, requests, refs, table):
         pending = [r for r in requests if r[1] == kind]
         if not pending:
             raise ValueError(f"Lote vacío para {kind}")
-        deployed = workspace.serving_endpoints.get(name)
-        if deployed.state.ready.value != "READY" or deployed.state.config_update.value != "NOT_UPDATING":
-            raise RuntimeError(f"{name}: espera a que termine el despliegue")
-        entity, = deployed.config.served_entities
+        model = served(workspace, name)
         for idx, payload, error in sql_infer(spark, name, pending):
             row, _, mode, record, roi = pending[idx]
-            version = f"{name}:v{entity.entity_version}:{mode}"
+            version = f"{model}:{mode}"
             concept = record.get("concept_id")
             reference = json.dumps(dict(concept_id=concept, **refs.get(concept, {}))) if concept else None
             history.append((run_id, row["id"], row["scene"], row["path"], row.get("time_ms"),
@@ -196,10 +223,10 @@ def infer(spark, endpoints, requests, refs, table):
     if len(outputs) != len(requests):
         raise RuntimeError(f"Lote {run_id}: revisa los errores en {table}. Conservé los lotes anteriores.")
     print(f"Lote {run_id}: {len(outputs)} inferencias")
-    return make_batches(outputs)
+    return outputs
 
 
-def run(spark, config, scenario, epp_endpoint=None, yoloe_endpoint=None):
+def run(spark, config, scenario, epp_endpoint=None, yoloe_endpoint=None, batch_id=None):
     root, exchange = config.samples("images"), config.samples("exchange")
     rows = json.loads((root / "manifest.json").read_text())
     reserved = controls(rows, root.parent)
@@ -230,12 +257,17 @@ def run(spark, config, scenario, epp_endpoint=None, yoloe_endpoint=None):
                 if ref["image"] not in allowed:
                     raise ValueError(f"Selecciona una referencia de {group} para {concept}")
                 refs[concept] = ref
+        outputs = []
         if "epp" in endpoints:
-            rows.extend(frames(root))
-        if scenario != "all":
-            rows = [r for r in rows if r["group"] == scenario]
-        requests = list(requests_for(root.parent, rows, refs))
-        batches = infer(spark, endpoints, requests, refs, config.table("predictions"))
+            if not batch_id:
+                raise ValueError("Falta --batch-id en el job")
+            rows.extend(json.loads((root / "frames/frames.json").read_text()))
+            outputs = table_outputs(spark, config, batch_id, endpoints.pop("epp"), rows)
+        if endpoints:
+            rows = [r for r in rows if r["group"] != "epp" and scenario in ("all", r["group"])]
+            requests = list(requests_for(root.parent, rows, refs))
+            outputs += infer(spark, endpoints, requests, refs, config.table("predictions"))
+        batches = make_batches(outputs)
     if "epp" in batches:
         batches["epp"] = with_controls(batches["epp"], reserved)
     for name, batch in batches.items():

@@ -11,7 +11,7 @@ Para la primera prueba incluimos **40 imágenes sintéticas, un video y seis lot
 - Un catálogo y un esquema existentes con almacenamiento administrado. Necesitan `USE CATALOG`, `USE SCHEMA`, `CREATE VOLUME` y permiso para conceder los dos privilegios de uso a la identidad de la app.
 - Permiso para crear Apps, proyectos de Lakebase y ámbitos de secretos de Databricks. Usen una cuenta de usuario con correo electrónico.
 
-**Costos:** la app, Lakebase y el almacenamiento pueden generar cargos. El instalador no crea endpoints de inferencia, GPU, almacenes SQL ni jobs.
+**Costos:** la app, Lakebase y el almacenamiento pueden generar cargos. El mismo DAB declara los jobs `prelabel` y `review`, el modelo EPP y su endpoint, pero ni el instalador ni el despliegue ejecutan los jobs. El job `prelabel` usa un almacén SQL existente y el endpoint consume CPU mientras está activo. No se crean GPU ni almacenes.
 
 ## Instalación
 
@@ -41,6 +41,8 @@ Opciones que pueden añadir al mismo comando:
 
 - `--dry-run`: valida el DAB y muestra el plan sin crear recursos. No comprueba todos los permisos de creación.
 - `--admin-email correo@ejemplo.org`: elige el usuario inicial de Label Studio. Por defecto usa el correo del perfil.
+- `--warehouse-id`: almacén SQL que ejecuta `prelabel`. Por defecto, el primero serverless. Sin ninguno, el instalador omite el job `prelabel`; repitan esta opción en cada instalación.
+- `--always-on`: el endpoint EPP no escala a cero. Úsenlo en demos en vivo.
 - `--skip-samples`: omite la copia de ejemplos. Si el volumen está vacío, empiecen con [sus propias imágenes](#usar-sus-propias-imágenes).
 - `--epp-endpoint`, `--yoloe-endpoint` y `--sam-endpoint`: conectan [Smart Select](#smart-select) a los modelos que ustedes elijan. Necesitan permiso para conceder `CAN_QUERY` a la app.
 
@@ -93,7 +95,7 @@ Para procesar el video con Lakeflow Jobs, invocar modelos con `ai_query`, guarda
 
 ## Datos y acceso
 
-Para `vision-lab`, el [bundle](resources/storage.yml) crea un proyecto Lakebase `vision-lab` y dos volúmenes administrados. Los nombres de los volúmenes sustituyen los guiones por guiones bajos.
+Para `vision-lab`, el [bundle](resources/storage.yml) crea un proyecto Lakebase `vision-lab` y dos volúmenes administrados. Los jobs [`prelabel`](resources/prelabel.yml) y [`review`](resources/jobs.yml), el [modelo](resources/model.yml) y el [endpoint](resources/serving.yml) del pipeline opcional viajan en el mismo bundle. Los nombres de los volúmenes sustituyen los guiones por guiones bajos.
 
 - `vision_lab_images`: imágenes, video y lotes. La app solo lee. El instalador y el job opcional de preetiquetado escriben con la identidad de quien los ejecuta.
 - `vision_lab_exchange`: referencias y exportaciones. La app puede leer y escribir. La ruta de imágenes `/vol/` excluye este volumen.
